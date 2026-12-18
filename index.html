@@ -2,297 +2,1142 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>CEP MENAJER</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070d19;
-      --card: #10192b;
-      --card-2: #152138;
-      --border: #223252;
-      --text: #f1f5f9;
+      --bg-0: #050a14;
+      --bg-1: #0b1426;
+      --surface: rgba(15, 25, 44, 0.84);
+      --surface-2: rgba(22, 35, 60, 0.92);
+      --surface-solid: #0f192c;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-hi: rgba(148, 163, 184, 0.28);
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --green: #10b981;
-      --green-dark: #059669;
+      --dim: #64748b;
+      --accent: #10b981;
+      --accent-2: #34d399;
       --gold: #facc15;
-      --red: #ef4444;
-      --blue: #3b82f6;
       --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --purple: #a78bfa;
+      --club-1: #1e3a8a;
+      --club-2: #facc15;
+      --font-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-sport: "Barlow Condensed", "Plus Jakarta Sans", -apple-system, sans-serif;
+      --radius: 18px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #13233d 0%, var(--bg) 55%);
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg-0);
       color: var(--text);
-      min-height: 100vh;
-      padding: 12px 12px 32px;
+      font-family: var(--font-ui);
+      font-size: 14px;
       line-height: 1.4;
+      overflow-x: hidden;
     }
-    .app { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 38% at 50% -6%, rgba(16, 185, 129, 0.20), transparent 65%),
+        radial-gradient(ellipse 60% 30% at 15% 18%, rgba(56, 189, 248, 0.08), transparent 60%),
+        radial-gradient(ellipse 60% 30% at 85% 12%, rgba(250, 204, 21, 0.07), transparent 60%),
+        linear-gradient(180deg, #07101f 0%, #050a14 55%, #040810 100%);
+      background-attachment: fixed;
+    }
+
+    .app {
+      max-width: 490px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 10px 12px calc(24px + env(safe-area-inset-bottom));
+      position: relative;
+    }
+    .app.has-nav {
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    }
+
+    /* Top Header */
     .topbar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 14px; background: rgba(16, 25, 43, 0.92);
-      border: 1px solid var(--border); border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 4px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(180deg, rgba(5, 10, 20, 0.96) 72%, rgba(5, 10, 20, 0));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-icon {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--green), #047857);
-      display: grid; place-items: center; font-size: 18px;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+      display: grid; place-items: center;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
     }
-    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.4px; }
-    .brand small { display: block; font-size: 11px; color: var(--muted); }
-    .pill {
-      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      background: #1e293b; color: var(--muted); border: 1px solid var(--border);
-      white-space: nowrap;
+    .brand-logo.has-club {
+      background: transparent;
+      box-shadow: none;
+      width: 40px; height: 42px;
     }
-    .pill.ok { background: rgba(16, 185, 129, 0.15); color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
-    .pill.warn { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); }
-    .pill.err { background: rgba(239, 68, 68, 0.15); color: #f87171; border-color: rgba(239, 68, 68, 0.4); }
+    .brand-title {
+      font-family: var(--font-sport);
+      font-size: 20px; font-weight: 800; letter-spacing: 0.6px;
+      line-height: 1; text-transform: uppercase;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .kp-chip {
+      display: flex; align-items: center; gap: 5px;
+      padding: 6px 10px; border-radius: 999px;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.30);
+      color: #fde047;
+      font-family: var(--font-sport);
+      font-size: 15px; font-weight: 800; letter-spacing: 0.4px;
+    }
+    .status-dot {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 999px;
+      background: rgba(15, 25, 44, 0.9); border: 1px solid var(--border); color: var(--muted);
+    }
+    .status-dot i { width: 6px; height: 6px; border-radius: 50%; background: var(--dim); }
+    .status-dot.ok { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    .status-dot.ok i { background: #10b981; box-shadow: 0 0 8px #10b981; }
+    .status-dot.warn { color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    .status-dot.warn i { background: #f59e0b; }
+    .status-dot.err { color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+    .status-dot.err i { background: #ef4444; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); display: grid; place-items: center; cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); background: var(--surface-2); color: var(--text); }
 
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px;
-    }
-    .card-title { font-size: 13px; font-weight: 700; color: var(--gold); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
-
-    .alert {
-      padding: 11px 13px; border-radius: 12px; font-size: 13px;
-      border: 1px solid var(--border); background: var(--card-2);
-    }
-    .alert.err { border-color: rgba(239, 68, 68, 0.5); background: rgba(127, 29, 29, 0.35); color: #fecaca; }
-    .alert.ok { border-color: rgba(16, 185, 129, 0.5); background: rgba(6, 78, 59, 0.35); color: #a7f3d0; }
-    .alert.info { border-color: rgba(59, 130, 246, 0.5); background: rgba(30, 58, 138, 0.35); color: #bfdbfe; }
-
-    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; font-weight: 600; }
-    input[type="text"], input[type="url"], select {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: #0b1322; color: var(--text);
-      font-size: 14px; outline: none;
-    }
-    input:focus, select:focus { border-color: var(--green); }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    .btn {
-      width: 100%; padding: 11px 14px; border: none; border-radius: 12px;
-      font-size: 14px; font-weight: 700; cursor: pointer;
-      background: linear-gradient(135deg, var(--green), var(--green-dark));
-      color: #052e16; transition: opacity 0.15s, transform 0.1s;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn.secondary {
-      background: var(--card-2); color: var(--text);
+    /* Surfaces */
+    .glass {
+      background: var(--surface);
       border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
-    .btn-sm { padding: 8px 10px; font-size: 12px; border-radius: 10px; }
+    .pad { padding: 14px; }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-family: var(--font-sport);
+      font-size: 15px; font-weight: 800; letter-spacing: 0.9px;
+      text-transform: uppercase; color: var(--text);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .section-title::before {
+      content: ""; width: 3px; height: 14px; border-radius: 2px;
+      background: linear-gradient(180deg, var(--accent-2), var(--accent));
+    }
+    .section-meta { font-size: 11px; font-weight: 600; color: var(--muted); }
 
-    .swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 4px; }
-    .swatch {
-      height: 28px; border-radius: 8px; border: 2px solid transparent; cursor: pointer;
+    /* Floating Toast */
+    .toast {
+      position: fixed;
+      top: 12px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 24px); max-width: 466px;
+      z-index: 80;
+      padding: 11px 14px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 13px; font-weight: 600;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      animation: slideDown 0.24s ease;
     }
-    .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px var(--green); transform: scale(1.06); }
+    @keyframes slideDown { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    .toast.ok { background: rgba(6, 78, 59, 0.92); border: 1px solid rgba(52, 211, 153, 0.5); color: #ecfdf5; }
+    .toast.err { background: rgba(127, 29, 29, 0.94); border: 1px solid rgba(248, 113, 113, 0.5); color: #fef2f2; }
+    .toast.info { background: rgba(30, 58, 138, 0.92); border: 1px solid rgba(96, 165, 250, 0.5); color: #eff6ff; }
+    .toast-close {
+      background: transparent; border: none; color: inherit; opacity: 0.75;
+      font-size: 18px; line-height: 1; cursor: pointer; padding: 0 2px;
+    }
 
-    .preview-box {
-      display: flex; flex-direction: column; align-items: center; gap: 8px;
-      padding: 14px; border-radius: 14px;
-      background: radial-gradient(circle, rgba(16,185,129,0.14), rgba(11,19,34,0.9));
-      border: 1px solid var(--border); margin-bottom: 10px;
+    /* Loading */
+    .loading-card {
+      margin-top: 64px; text-align: center; padding: 36px 20px;
     }
-    .check-row {
-      display: flex; align-items: flex-start; gap: 8px;
-      margin: 12px 0; font-size: 12px; color: var(--muted); cursor: pointer;
-    }
-    .check-row input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--green); flex-shrink: 0; }
-
-    .club-hero { display: flex; align-items: center; gap: 14px; }
-    .club-meta h2 { font-size: 20px; font-weight: 800; line-height: 1.2; }
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-    .stat-box {
-      background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 8px; text-align: center;
-    }
-    .stat-box .val { font-size: 16px; font-weight: 800; color: var(--gold); }
-    .stat-box .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
-
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .tab {
-      padding: 9px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card); color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer;
-    }
-    .tab.active { background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(16, 185, 129, 0.5); }
-
-    .player-list { display: flex; flex-direction: column; gap: 8px; }
-    .player-item {
-      display: grid; grid-template-columns: 42px 1fr auto; gap: 10px; align-items: center;
-      padding: 10px; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
-    }
-    .pos-badge {
-      width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center;
-      font-size: 12px; font-weight: 900; color: #fff;
-    }
-    .pos-KL { background: #b45309; }
-    .pos-DF { background: #1d4ed8; }
-    .pos-OS { background: #047857; }
-    .pos-FV { background: #b91c1c; }
-    .p-name { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-    .tag {
-      font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 5px;
-      background: #1e293b; color: var(--muted); text-transform: uppercase;
-    }
-    .tag.xi { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-    .tag.sub { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
-    .p-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .bar { height: 5px; background: #0b1322; border-radius: 99px; overflow: hidden; margin-top: 5px; }
-    .bar > div { height: 100%; border-radius: 99px; background: var(--green); }
-    .gen-box { text-align: center; min-width: 42px; }
-    .gen-box .g { font-size: 19px; font-weight: 900; color: var(--gold); line-height: 1; }
-    .gen-box small { font-size: 9px; color: var(--muted); }
-
-    .fac-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .fac-item {
-      background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px;
-    }
-    .fac-item .fn { font-size: 12px; color: var(--muted); }
-    .fac-item .fl { font-size: 17px; font-weight: 800; margin-top: 2px; color: var(--text); }
-
-    details summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--muted); list-style: none; }
-    .spinner {
-      width: 28px; height: 28px; border: 3px solid var(--border);
-      border-top-color: var(--green); border-radius: 50%;
-      animation: spin 0.8s linear infinite; margin: 12px auto;
+    .pulse-ring {
+      width: 64px; height: 64px; margin: 0 auto 16px;
+      border-radius: 50%;
+      border: 2px solid rgba(16, 185, 129, 0.2);
+      border-top-color: #34d399;
+      display: grid; place-items: center;
+      animation: spin 0.9s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .hidden { display: none !important; }
+
+    /* Buttons */
+    .btn {
+      width: 100%; padding: 13px 16px; border: none; border-radius: 14px;
+      font-family: var(--font-sport); font-size: 17px; font-weight: 800; letter-spacing: 0.8px;
+      text-transform: uppercase; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn:active { transform: scale(0.975); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #34d399 0%, #10b981 55%, #059669 100%);
+      color: #032617;
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .btn-ghost {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border-hi);
+      font-family: var(--font-ui); font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0;
+      padding: 10px 12px; border-radius: 12px;
+    }
+
+    /* Crest Studio (Club Creation) */
+    .studio-wrap { display: flex; flex-direction: column; gap: 12px; animation: fadeUp 0.28s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .stage {
+      position: relative;
+      border-radius: 22px;
+      padding: 20px 16px 16px;
+      display: flex; flex-direction: column; align-items: center;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background:
+        radial-gradient(circle at 50% 38%, rgba(250, 204, 21, 0.16), transparent 58%),
+        linear-gradient(180deg, #0d1a30 0%, #07101f 100%);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .stage::before {
+      content: "";
+      position: absolute; inset: 0;
+      background:
+        repeating-linear-gradient(125deg, transparent 0 26px, rgba(255, 255, 255, 0.022) 26px 52px),
+        radial-gradient(ellipse 90% 45% at 50% 108%, rgba(16, 185, 129, 0.25), transparent 65%);
+      pointer-events: none;
+    }
+    .stage-top-tag {
+      position: relative; z-index: 2;
+      font-family: var(--font-sport);
+      font-size: 12px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(250, 204, 21, 0.10);
+      border: 1px solid rgba(250, 204, 21, 0.28);
+      padding: 3px 10px; border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .stage-actions {
+      position: absolute; top: 12px; right: 12px; z-index: 3;
+      display: flex; gap: 6px;
+    }
+    .mini-action {
+      width: 34px; height: 34px; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(7, 13, 25, 0.65);
+      backdrop-filter: blur(8px);
+      color: #e2e8f0; display: grid; place-items: center; cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .mini-action:active { transform: scale(0.9); border-color: var(--accent-2); }
+    .stage-badge {
+      position: relative; z-index: 2;
+      filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.58));
+      transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+    }
+    .stage-badge.pop { transform: scale(1.06); }
+    .stage-name {
+      position: relative; z-index: 2;
+      margin-top: 8px;
+      font-family: var(--font-sport);
+      font-size: 28px; font-weight: 900; letter-spacing: 1px;
+      text-transform: uppercase; text-align: center;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .stage-meta {
+      position: relative; z-index: 2;
+      font-size: 11px; color: var(--muted); font-weight: 600;
+      letter-spacing: 0.4px; margin-top: 1px;
+    }
+
+    /* Club Name Input */
+    .input-box {
+      position: relative;
+    }
+    .input-label-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px;
+    }
+    .input-label { font-size: 12px; font-weight: 700; color: #cbd5e1; }
+    .input-count { font-size: 11px; color: var(--dim); font-weight: 600; }
+    input[type="text"], input[type="url"] {
+      width: 100%; padding: 12px 14px; border-radius: 13px;
+      border: 1px solid var(--border-hi);
+      background: rgba(6, 12, 24, 0.9);
+      color: var(--text); font-family: var(--font-ui); font-size: 15px; font-weight: 600;
+      outline: none; transition: border-color 0.16s, box-shadow 0.16s;
+    }
+    input[type="text"]:focus, input[type="url"]:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+    input::placeholder { color: #475569; font-weight: 500; }
+
+    /* Segmented Tabs */
+    .seg-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+      padding: 4px; border-radius: 13px;
+      background: rgba(6, 12, 24, 0.85);
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      padding: 9px 6px; border: none; border-radius: 9px;
+      background: transparent; color: var(--muted);
+      font-family: var(--font-ui); font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: all 0.16s ease;
+    }
+    .seg-btn.active {
+      background: var(--surface-2); color: var(--text);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .seg-bar.two { grid-template-columns: 1fr 1fr; }
+
+    /* Visual Pickers */
+    .picker-label {
+      font-size: 11px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.7px; margin: 12px 0 7px;
+    }
+    .picker-label:first-child { margin-top: 2px; }
+    .tile-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px;
+    }
+    .tile-grid.patterns {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .tile {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      padding: 8px 3px 6px; border-radius: 12px;
+      background: rgba(6, 12, 24, 0.78);
+      border: 1.5px solid var(--border);
+      color: var(--muted); cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .tile span {
+      font-size: 9.5px; font-weight: 700; line-height: 1; text-align: center;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+    }
+    .tile:active { transform: scale(0.94); }
+    .tile.active {
+      background: rgba(16, 185, 129, 0.13);
+      border-color: var(--accent-2);
+      color: #f8fafc;
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.25), 0 6px 14px rgba(16, 185, 129, 0.18);
+    }
+
+    .swatch-grid {
+      display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px;
+    }
+    .swatch {
+      aspect-ratio: 1; border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      cursor: pointer; position: relative;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .swatch:active { transform: scale(0.9); }
+    .swatch.active {
+      border-color: #fff;
+      transform: scale(1.08);
+      box-shadow: 0 0 0 2.5px var(--accent-2), 0 6px 14px rgba(0, 0, 0, 0.4);
+    }
+
+    /* KVKK Card */
+    .kvkk-card {
+      display: flex; align-items: flex-start; gap: 11px;
+      padding: 12px 13px; border-radius: 14px;
+      background: rgba(6, 12, 24, 0.72);
+      border: 1px solid var(--border);
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    .kvkk-card.checked {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .kvkk-card input { display: none; }
+    .custom-check {
+      width: 22px; height: 22px; border-radius: 7px; flex-shrink: 0; margin-top: 1px;
+      border: 1.5px solid var(--border-hi);
+      background: rgba(15, 25, 44, 0.9);
+      display: grid; place-items: center;
+      transition: all 0.15s ease;
+    }
+    .kvkk-card.checked .custom-check {
+      background: var(--accent); border-color: var(--accent-2); color: #042818;
+    }
+    .kvkk-text { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+    .kvkk-text strong { color: var(--text); }
+
+    .perks-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    }
+    .perk {
+      padding: 8px 6px; border-radius: 11px; text-align: center;
+      background: rgba(6, 12, 24, 0.65); border: 1px solid var(--border);
+    }
+    .perk b {
+      display: block; font-family: var(--font-sport);
+      font-size: 16px; color: var(--gold); letter-spacing: 0.3px;
+    }
+    .perk span { font-size: 10px; color: var(--muted); font-weight: 600; }
+
+    /* Dashboard Views */
+    .view-stack { display: flex; flex-direction: column; gap: 12px; animation: fadeUp 0.24s ease; }
+
+    .club-hero {
+      position: relative; overflow: hidden;
+      border-radius: 22px; padding: 18px 16px 15px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: linear-gradient(135deg, rgba(16, 28, 52, 0.96) 0%, rgba(8, 15, 28, 0.96) 100%);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
+    .club-hero-accent {
+      position: absolute; inset: 0; pointer-events: none; opacity: 0.34;
+    }
+    .hero-top { position: relative; z-index: 2; display: flex; align-items: center; gap: 14px; }
+    .hero-badge { filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55)); flex-shrink: 0; }
+    .hero-info { min-width: 0; flex: 1; }
+    .hero-kicker {
+      font-family: var(--font-sport); font-size: 11px; font-weight: 800;
+      letter-spacing: 1.5px; color: var(--gold); text-transform: uppercase;
+    }
+    .hero-name {
+      font-family: var(--font-sport); font-size: 28px; font-weight: 900;
+      line-height: 1.05; letter-spacing: 0.5px; text-transform: uppercase;
+      margin-top: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hero-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .h-pill {
+      font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: rgba(5, 10, 20, 0.58); border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+    .kpi-row {
+      position: relative; z-index: 2;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-top: 15px;
+    }
+    .kpi {
+      background: rgba(5, 10, 20, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 13px; padding: 10px 8px; text-align: center;
+    }
+    .kpi .v {
+      font-family: var(--font-sport);
+      font-size: 24px; font-weight: 900; line-height: 1; color: var(--text);
+    }
+    .kpi .v.gold { color: var(--gold); }
+    .kpi .v.green { color: var(--accent-2); }
+    .kpi .l { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-top: 4px; letter-spacing: 0.4px; }
+
+    /* Matchday Card */
+    .match-card {
+      position: relative; overflow: hidden;
+      padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: linear-gradient(125deg, rgba(16, 185, 129, 0.14), rgba(15, 25, 44, 0.90) 60%);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+    }
+    .match-left { display: flex; flex-direction: column; gap: 3px; }
+    .match-tag {
+      font-family: var(--font-sport); font-size: 11px; font-weight: 800; letter-spacing: 1.3px;
+      text-transform: uppercase; color: var(--accent-2);
+    }
+    .match-title { font-size: 14px; font-weight: 800; color: var(--text); }
+    .match-sub { font-size: 11px; color: var(--muted); }
+    .countdown-box {
+      background: rgba(5, 10, 20, 0.72); border: 1px solid rgba(52, 211, 153, 0.30);
+      border-radius: 13px; padding: 8px 12px; text-align: center; flex-shrink: 0;
+    }
+    .countdown-val {
+      font-family: var(--font-sport); font-size: 21px; font-weight: 900;
+      letter-spacing: 1px; color: #ecfdf5; line-height: 1;
+    }
+    .countdown-lbl { font-size: 9px; font-weight: 700; color: var(--accent-2); text-transform: uppercase; margin-top: 3px; }
+
+    /* Star Cards Row */
+    .stars-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .star-card {
+      background: rgba(6, 12, 24, 0.80);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 11px;
+      display: flex; align-items: center; gap: 10px;
+      cursor: pointer; text-align: left; width: 100%;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .star-card:active { transform: scale(0.97); }
+    .star-ovr {
+      width: 42px; height: 46px; border-radius: 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      flex-shrink: 0; font-family: var(--font-sport);
+      color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+    .star-ovr b { font-size: 21px; font-weight: 900; line-height: 0.95; }
+    .star-ovr small { font-size: 9.5px; font-weight: 800; letter-spacing: 0.5px; opacity: 0.9; }
+    .star-info { min-width: 0; flex: 1; }
+    .star-name { font-size: 12.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .star-meta { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    .pos-bg-KL { background: linear-gradient(145deg, #d97706, #92400e); }
+    .pos-bg-DF { background: linear-gradient(145deg, #2563eb, #1e3a8a); }
+    .pos-bg-OS { background: linear-gradient(145deg, #10b981, #065f46); }
+    .pos-bg-FV { background: linear-gradient(145deg, #ef4444, #991b1b); }
+
+    .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .quick-card {
+      padding: 13px; border-radius: 15px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer;
+      display: flex; align-items: center; gap: 10px; text-align: left;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .quick-card:active { transform: scale(0.97); border-color: var(--accent-2); }
+    .quick-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(16, 185, 129, 0.14); color: var(--accent-2);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .quick-icon.gold { background: rgba(250, 204, 21, 0.14); color: var(--gold); }
+    .quick-card b { display: block; font-size: 13px; font-weight: 800; }
+    .quick-card span { font-size: 10.5px; color: var(--muted); }
+
+    /* Pitch View */
+    .pitch-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 3.95;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid rgba(52, 211, 153, 0.30);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 0 40px rgba(0, 0, 0, 0.35);
+      background: #0c3e25;
+    }
+    .pitch-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .pitch-layer { position: absolute; inset: 0; }
+    .p-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      background: transparent; border: none; cursor: pointer; padding: 2px;
+      transition: transform 0.14s ease;
+    }
+    .p-node:active { transform: translate(-50%, -50%) scale(0.92); }
+    .p-disc {
+      width: 38px; height: 38px; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: var(--font-sport); font-weight: 900; line-height: 0.9;
+      border: 2px solid #fff;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+      position: relative;
+    }
+    .p-disc .num { font-size: 16px; }
+    .p-disc .pos { font-size: 7.5px; letter-spacing: 0.3px; opacity: 0.9; font-weight: 800; }
+    .p-disc.gk {
+      background: linear-gradient(145deg, #f59e0b, #b45309) !important;
+      color: #fff !important;
+      border-color: #fde68a !important;
+    }
+    .p-ene {
+      width: 28px; height: 3px; border-radius: 99px;
+      background: rgba(0, 0, 0, 0.55); overflow: hidden;
+    }
+    .p-ene > i { display: block; height: 100%; border-radius: 99px; }
+    .p-label {
+      font-size: 9.5px; font-weight: 800; color: #f8fafc;
+      background: rgba(5, 10, 20, 0.80);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 1.5px 6px; border-radius: 6px;
+      max-width: 74px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .bench-strip {
+      margin-top: 10px;
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .bench-strip::-webkit-scrollbar { display: none; }
+    .bench-chip {
+      flex: 0 0 auto; min-width: 96px;
+      padding: 8px 10px; border-radius: 12px;
+      background: rgba(6, 12, 24, 0.82); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 2px;
+      cursor: pointer; text-align: left; color: var(--text);
+    }
+    .bench-chip-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .bench-chip b { font-family: var(--font-sport); font-size: 16px; color: var(--gold); line-height: 1; }
+    .bench-chip span { font-size: 10.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 82px; }
+
+    /* Filters & Player Cards */
+    .filter-row {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .f-chip {
+      flex: 0 0 auto; padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(6, 12, 24, 0.72);
+      color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .f-chip.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--accent-2); color: #6ee7b7;
+    }
+
+    .player-list { display: flex; flex-direction: column; gap: 8px; }
+    .p-card {
+      width: 100%; border: 1px solid var(--border); text-align: left;
+      background: rgba(10, 18, 34, 0.88);
+      border-radius: 14px; padding: 10px 11px;
+      display: grid; grid-template-columns: 44px 1fr auto; gap: 11px; align-items: center;
+      cursor: pointer; position: relative; overflow: hidden;
+      transition: transform 0.12s, border-color 0.15s;
+      color: var(--text);
+    }
+    .p-card:active { transform: scale(0.985); }
+    .p-card::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: var(--rar-color, #475569);
+    }
+    .rar-common { --rar-color: #64748b; }
+    .rar-uncommon { --rar-color: #10b981; }
+    .rar-rare { --rar-color: #38bdf8; }
+    .rar-epic { --rar-color: #a78bfa; }
+    .rar-legendary { --rar-color: #facc15; }
+
+    .pos-sq {
+      width: 44px; height: 46px; border-radius: 11px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: var(--font-sport); font-weight: 900; color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .pos-sq span { font-size: 13px; letter-spacing: 0.4px; }
+    .pos-sq small { font-size: 8.5px; opacity: 0.85; font-weight: 700; }
+
+    .p-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .p-name { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .tag {
+      font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
+      text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .tag.xi { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.30); }
+    .tag.sub { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.30); }
+    .p-attrs { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+    .attr-pill {
+      font-size: 10px; font-weight: 700; color: #cbd5e1;
+      background: rgba(5, 10, 20, 0.72); border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 1.5px 5px; border-radius: 5px;
+    }
+    .attr-pill em { font-style: normal; color: var(--dim); margin-right: 2px; }
+    .ene-track {
+      height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.08);
+      overflow: hidden; margin-top: 6px;
+    }
+    .ene-track > i { display: block; height: 100%; border-radius: 99px; }
+    .ovr-col { text-align: center; min-width: 44px; }
+    .ovr-num {
+      font-family: var(--font-sport); font-size: 27px; font-weight: 900;
+      line-height: 0.95; color: var(--gold);
+    }
+    .ovr-lbl { font-size: 9px; font-weight: 800; color: var(--muted); letter-spacing: 0.5px; }
+
+    /* Facilities */
+    .fac-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .fac-card {
+      background: rgba(8, 15, 28, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .fac-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .fac-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.20), rgba(6, 78, 59, 0.35));
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      color: var(--accent-2); display: grid; place-items: center;
+    }
+    .fac-lvl-badge {
+      font-family: var(--font-sport); font-size: 13px; font-weight: 800;
+      padding: 3px 8px; border-radius: 999px;
+      background: rgba(250, 204, 21, 0.14); color: var(--gold);
+      border: 1px solid rgba(250, 204, 21, 0.30);
+    }
+    .fac-name { font-size: 13px; font-weight: 800; color: var(--text); }
+    .fac-desc { font-size: 10.5px; color: var(--muted); line-height: 1.35; }
+    .fac-bars { display: flex; gap: 3px; margin-top: 2px; }
+    .fac-bars i {
+      flex: 1; height: 5px; border-radius: 3px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .fac-bars i.on { background: linear-gradient(90deg, #10b981, #34d399); box-shadow: 0 0 6px rgba(52, 211, 153, 0.45); }
+
+    .rules-box {
+      padding: 13px; border-radius: 14px;
+      background: rgba(6, 12, 24, 0.72); border: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .rule-item { display: flex; flex-direction: column; gap: 1px; }
+    .rule-item b { font-size: 11px; color: var(--text); font-weight: 700; }
+    .rule-item span { font-size: 10px; color: var(--muted); }
+
+    /* Bottom Dock */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 490px;
+      z-index: 40;
+      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(7, 13, 25, 0.90);
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    }
+    .nav-btn {
+      background: transparent; border: none; border-radius: 13px;
+      padding: 8px 6px 6px; color: var(--dim);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-family: var(--font-ui); font-size: 10.5px; font-weight: 700;
+      cursor: pointer; transition: all 0.16s ease;
+    }
+    .nav-btn.active {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--accent-2);
+    }
+    .nav-btn:active { transform: scale(0.94); }
+
+    /* Modals / Bottom Sheets */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 70;
+      background: rgba(2, 6, 15, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 12px;
+      animation: fadeIn 0.18s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .sheet {
+      width: 100%; max-width: 466px;
+      background: #0c1527;
+      border: 1px solid var(--border-hi);
+      border-radius: 22px; padding: 16px;
+      box-shadow: 0 -10px 44px rgba(0, 0, 0, 0.55);
+      animation: slideUp 0.22s ease;
+      max-height: 86vh; overflow-y: auto;
+    }
+    @keyframes slideUp { from { transform: translateY(24px); opacity: 0.7; } to { transform: translateY(0); opacity: 1; } }
+    .sheet-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+    }
+    .sheet-title {
+      font-family: var(--font-sport); font-size: 20px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;
+    }
+    .player-hero {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(16, 28, 52, 0.95), rgba(6, 12, 24, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 14px;
+    }
+    .big-ovr {
+      width: 68px; height: 76px; border-radius: 15px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: var(--font-sport); color: #fff; flex-shrink: 0;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .big-ovr b { font-size: 36px; font-weight: 900; line-height: 0.9; }
+    .big-ovr small { font-size: 12px; font-weight: 800; letter-spacing: 0.8px; }
+    .stat-bar-row { margin-bottom: 10px; }
+    .stat-bar-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .stat-bar-track { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .stat-bar-track > i { display: block; height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+
+    /* Non-TG preview banner */
+    .preview-card {
+      margin-top: 12px; padding: 20px 16px; text-align: center;
+    }
+    .preview-icon {
+      width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 16px;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--blue); display: grid; place-items: center;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 11px; color: var(--muted); word-break: break-word;
+      padding: 9px 10px; border-radius: 10px;
+      background: rgba(5, 10, 20, 0.8); border: 1px solid var(--border);
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .mt-8 { margin-top: 8px; }
-    .mono { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; word-break: break-all; }
+    .mt-10 { margin-top: 10px; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div id="toastBox" class="toast hidden" role="alert">
+    <span id="toastText"></span>
+    <button id="toastClose" class="toast-close" type="button" aria-label="Kapat">×</button>
+  </div>
+
+  <div id="appRoot" class="app">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-icon">⚽</div>
-        <div>
-          <h1>CEP MENAJER</h1>
-          <small id="userLabel">Telegram bağlantısı bekleniyor...</small>
+        <div id="brandMark" class="brand-logo"></div>
+        <div style="min-width:0;">
+          <div id="brandTitle" class="brand-title">CEP MENAJER</div>
+          <div id="userLabel" class="brand-sub">Bağlantı kuruluyor...</div>
         </div>
       </div>
-      <span id="connPill" class="pill">Kontrol ediliyor</span>
+      <div class="topbar-right">
+        <div id="kpHeaderChip" class="kp-chip hidden">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 5.5 6 .6-4.5 4 1.3 5.9L12 15l-5.2 3 1.3-5.9-4.5-4 6-.6z"/></svg>
+          <span id="kpHeaderVal">0</span>
+        </div>
+        <div id="connPill" class="status-dot"><i></i><span id="connText">Bekliyor</span></div>
+        <button id="openSettingsBtn" class="icon-btn" type="button" aria-label="Ayarlar">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.09a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.09a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </button>
+      </div>
     </header>
 
-    <div id="alertBox" class="alert hidden"></div>
-
-    <section id="loadingView" class="card" style="text-align:center;">
-      <div class="spinner"></div>
-      <div style="font-size:13px;color:var(--muted);">Sunucuya bağlanılıyor...</div>
+    <!-- Loading -->
+    <section id="loadingView" class="glass loading-card">
+      <div class="pulse-ring"></div>
+      <div style="font-family:var(--font-sport);font-size:20px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;">Soyunma Odası Hazırlanıyor</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">Sunucu ve hesap doğrulanıyor...</div>
     </section>
 
-    <section id="noTgView" class="card hidden">
-      <div class="card-title">Telegram Doğrulaması</div>
-      <div class="alert info">
-        Bu uygulama güvenlik nedeniyle <strong>Telegram içinden</strong> açıldığında kullanıcı hesabını doğrular. Normal tarayıcıda aşağıdaki bağlantı testini kullanabilirsin.
+    <!-- Telegram Dışı Görünüm -->
+    <section id="noTgView" class="glass preview-card hidden">
+      <div class="preview-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
       </div>
+      <div style="font-family:var(--font-sport);font-size:23px;font-weight:800;text-transform:uppercase;">Telegram İçinden Açın</div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:6px;">
+        Güvenli giriş ve kulüp kaydı yalnızca Telegram Mini App içinden doğrulanır. Bağlantı durumunu sağ üstteki ayar simgesinden kontrol edebilirsin.
+      </p>
+      <button id="previewOpenSettings" class="btn btn-ghost mt-10" type="button">Sunucu Durumunu Göster</button>
     </section>
 
-    <section id="createClubView" class="card hidden">
-      <div class="card-title">Kulübünü Kur</div>
-      <div class="preview-box">
-        <div id="badgePreview"></div>
-        <div id="previewName" style="font-size:15px;font-weight:800;">Kulüp Adı</div>
+    <!-- Kulüp Kurma Stüdyosu -->
+    <section id="createClubView" class="studio-wrap hidden">
+      <div id="previewStage" class="stage">
+        <span class="stage-top-tag">Arma Stüdyosu</span>
+        <div class="stage-actions">
+          <button id="swapColorsBtn" class="mini-action" type="button" title="Renkleri Değiştir" aria-label="Renkleri Değiştir">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>
+          </button>
+          <button id="randomBadgeBtn" class="mini-action" type="button" title="Rastgele Arma" aria-label="Rastgele Arma">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <div id="badgePreview" class="stage-badge"></div>
+        <div id="previewName" class="stage-name">Kulüp Adı</div>
+        <div class="stage-meta">Kuruluş Sezonu · 2026</div>
       </div>
 
-      <label for="clubNameInput">Kulüp Adı (3–24 karakter, gerçek takım adı yasak)</label>
-      <input id="clubNameInput" type="text" maxlength="24" placeholder="Örn: Şahinler FK" />
-
-      <div class="row">
-        <div>
-          <label for="shieldSelect">Kalkan Şekli</label>
-          <select id="shieldSelect"></select>
-        </div>
-        <div>
-          <label for="patternSelect">Desen</label>
-          <select id="patternSelect"></select>
+      <div class="glass pad">
+        <div class="input-box">
+          <div class="input-label-row">
+            <span class="input-label">Kulüp Adı</span>
+            <span id="nameCount" class="input-count">0 / 24</span>
+          </div>
+          <input id="clubNameInput" type="text" maxlength="24" placeholder="Örn: Şahinler FK" autocomplete="off" />
+          <div style="font-size:10.5px;color:var(--dim);margin-top:5px;">3–24 karakter · Gerçek kulüp isimleri kullanılamaz</div>
         </div>
       </div>
 
-      <label for="iconSelect">Arma İkonu</label>
-      <select id="iconSelect"></select>
+      <div class="glass pad">
+        <div class="seg-bar" role="tablist">
+          <button class="seg-btn active" data-studio="shape" type="button">Kalkan &amp; Desen</button>
+          <button class="seg-btn" data-studio="colors" type="button">Renkler</button>
+          <button class="seg-btn" data-studio="icon" type="button">Amblem</button>
+        </div>
 
-      <label>Ana Renk</label>
-      <div id="color1Swatches" class="swatches"></div>
+        <div id="studioShape" class="mt-10">
+          <div class="picker-label">Kalkan Şekli</div>
+          <div id="shieldGrid" class="tile-grid"></div>
+          <div class="picker-label">Desen</div>
+          <div id="patternGrid" class="tile-grid patterns"></div>
+        </div>
 
-      <label>İkinci Renk</label>
-      <div id="color2Swatches" class="swatches"></div>
+        <div id="studioColors" class="mt-10 hidden">
+          <div class="picker-label">Ana Renk</div>
+          <div id="color1Swatches" class="swatch-grid"></div>
+          <div class="picker-label">İkinci Renk</div>
+          <div id="color2Swatches" class="swatch-grid"></div>
+        </div>
 
-      <label class="check-row">
+        <div id="studioIcons" class="mt-10 hidden">
+          <div class="picker-label">Arma Amblemi</div>
+          <div id="iconGrid" class="tile-grid"></div>
+        </div>
+      </div>
+
+      <div class="perks-strip">
+        <div class="perk"><b>50.000 KP</b><span>Başlangıç Bütçesi</span></div>
+        <div class="perk"><b>16 Oyuncu</b><span>Hazır Kadro</span></div>
+        <div class="perk"><b>8 Takım</b><span>Günlük 21:00 Lig</span></div>
+      </div>
+
+      <label id="kvkkLabel" class="kvkk-card">
         <input id="kvkkCheck" type="checkbox" />
-        <span><strong>KVKK Onayı:</strong> Oyunda yalnızca Telegram kullanıcı kimliği ve kullanıcı adı saklanmasını kabul ediyorum.</span>
+        <span class="custom-check">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span class="kvkk-text"><strong>KVKK Onayı:</strong> Oyunda yalnızca Telegram kullanıcı kimliği ve kullanıcı adımın saklanmasını kabul ediyorum.</span>
       </label>
 
-      <button id="createClubBtn" class="btn" type="button">Kulübü Kur (50.000 KP + 16 Oyuncu)</button>
+      <button id="createClubBtn" class="btn btn-primary" type="button">
+        Kulübü Kur ve Başla
+      </button>
     </section>
 
-    <section id="dashboardView" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
-      <div class="card">
+    <!-- Dashboard -->
+    <main id="dashboardView" class="hidden">
+      <!-- Tab 1: Merkez -->
+      <section id="hubView" class="view-stack">
         <div class="club-hero">
-          <div id="clubBadge"></div>
-          <div class="club-meta">
-            <h2 id="clubName">—</h2>
-            <div id="clubTactic" style="font-size:12px;color:var(--muted);margin-top:3px;">4-4-2 · Dengeli · Orta</div>
+          <div id="heroAccent" class="club-hero-accent"></div>
+          <div class="hero-top">
+            <div id="heroBadge" class="hero-badge"></div>
+            <div class="hero-info">
+              <div class="hero-kicker">Kulüp Merkezi</div>
+              <div id="heroName" class="hero-name">—</div>
+              <div class="hero-pills">
+                <span id="heroFormation" class="h-pill">4-4-2</span>
+                <span id="heroStyle" class="h-pill">Dengeli</span>
+                <span id="heroPressing" class="h-pill">Pres: Orta</span>
+              </div>
+            </div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi">
+              <div id="kpiGen" class="v gold">0.0</div>
+              <div class="l">Ort. GEN</div>
+            </div>
+            <div class="kpi">
+              <div id="kpiCount" class="v">0</div>
+              <div class="l">Oyuncu</div>
+            </div>
+            <div class="kpi">
+              <div id="kpiFac" class="v green">Lv.1</div>
+              <div class="l">Tesis Ort.</div>
+            </div>
           </div>
         </div>
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="val" id="kpBalance">0</div>
-            <div class="lbl">KP Bakiye</div>
+
+        <div class="glass match-card">
+          <div class="match-left">
+            <span class="match-tag">Günlük Maç Saati</span>
+            <span class="match-title">8 Takımlı Lig Sistemi · 21:00</span>
+            <span class="match-sub">Otomatik fikstür ve canlı anlatım yakında aktif</span>
           </div>
-          <div class="stat-box">
-            <div class="val" id="avgGen">0</div>
-            <div class="lbl">Ort. GEN</div>
-          </div>
-          <div class="stat-box">
-            <div class="val" id="playerCount">0</div>
-            <div class="lbl">Oyuncu</div>
+          <div class="countdown-box">
+            <div id="matchCountdown" class="countdown-val">--:--</div>
+            <div class="countdown-lbl">21:00'a Kalan</div>
           </div>
         </div>
-      </div>
 
-      <div class="tabs">
-        <button class="tab active" data-tab="squad" type="button">Kadro</button>
-        <button class="tab" data-tab="facilities" type="button">Tesisler</button>
-      </div>
-
-      <div id="squadTab" class="card">
-        <div class="card-title">Futbolcular</div>
-        <div id="playerList" class="player-list"></div>
-      </div>
-
-      <div id="facilitiesTab" class="card hidden">
-        <div class="card-title">Kulüp Tesisleri</div>
-        <div id="facilityGrid" class="fac-grid"></div>
-        <div style="margin-top:10px;font-size:11px;color:var(--muted);">
-          Sezonlar: 8'li ligler, günde 1 maç (21:00). Ödüller yalnızca oyun içidir.
+        <div class="glass pad">
+          <div class="section-head">
+            <div class="section-title">Yıldız Oyuncular</div>
+            <span class="section-meta">En yüksek GEN</span>
+          </div>
+          <div id="starPlayers" class="stars-grid"></div>
         </div>
-      </div>
-    </section>
 
-    <section class="card">
-      <details id="debugDetails">
-        <summary>⚙ Sunucu Ayarları ve Bağlantı Testi</summary>
-        <label for="apiUrlInput">Backend Adresi (Railway)</label>
-        <input id="apiUrlInput" type="url" placeholder="https://web-production-0791aa4b.up.railway.app" />
-        <div class="row mt-8">
-          <button id="testConnBtn" class="btn secondary btn-sm" type="button">Bağlantıyı Test Et</button>
-          <button id="reloadBtn" class="btn secondary btn-sm" type="button">Yenile / Giriş Yap</button>
+        <div class="quick-grid">
+          <button id="goSquadBtn" class="quick-card" type="button">
+            <div class="quick-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <div><b>Kadro &amp; Saha</b><span>İlk 11 ve profiller</span></div>
+          </button>
+          <button id="goFacBtn" class="quick-card" type="button">
+            <div class="quick-icon gold">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+            </div>
+            <div><b>Tesisler</b><span>4 ana bina seviyesi</span></div>
+          </button>
         </div>
-        <div id="connResult" class="mono mt-8" style="color:var(--muted);"></div>
-      </details>
-    </section>
+      </section>
+
+      <!-- Tab 2: Kadro -->
+      <section id="squadView" class="view-stack hidden">
+        <div class="glass pad">
+          <div class="section-head">
+            <div class="section-title">Kadro ve Diziliş</div>
+            <span id="squadFormBadge" class="section-meta">4-4-2</span>
+          </div>
+          <div class="seg-bar two">
+            <button id="pitchModeBtn" class="seg-btn active" type="button">Saha Görünümü</button>
+            <button id="listModeBtn" class="seg-btn" type="button">Oyuncu Listesi</button>
+          </div>
+        </div>
+
+        <div id="pitchWrapper">
+          <div id="pitchShell" class="pitch-shell">
+            <svg class="pitch-svg" viewBox="0 0 300 395" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="pitchGlow" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(52,211,153,0.16)" />
+                  <stop offset="50%" stop-color="rgba(0,0,0,0)" />
+                  <stop offset="100%" stop-color="rgba(0,0,0,0.28)" />
+                </linearGradient>
+              </defs>
+              <g id="stripes">
+                <rect x="0" y="0" width="300" height="44" fill="#135d38"/>
+                <rect x="0" y="44" width="300" height="44" fill="#0e4a2c"/>
+                <rect x="0" y="88" width="300" height="44" fill="#135d38"/>
+                <rect x="0" y="132" width="300" height="44" fill="#0e4a2c"/>
+                <rect x="0" y="176" width="300" height="44" fill="#135d38"/>
+                <rect x="0" y="220" width="300" height="44" fill="#0e4a2c"/>
+                <rect x="0" y="264" width="300" height="44" fill="#135d38"/>
+                <rect x="0" y="308" width="300" height="44" fill="#0e4a2c"/>
+                <rect x="0" y="352" width="300" height="44" fill="#135d38"/>
+              </g>
+              <rect x="0" y="0" width="300" height="395" fill="url(#pitchGlow)"/>
+              <g fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1.6">
+                <rect x="12" y="12" width="276" height="371" rx="4"/>
+                <line x1="12" y1="197.5" x2="288" y2="197.5"/>
+                <circle cx="150" cy="197.5" r="38"/>
+                <circle cx="150" cy="197.5" r="2.2" fill="rgba(255,255,255,0.45)"/>
+                <rect x="74" y="12" width="152" height="58"/>
+                <rect x="112" y="12" width="76" height="22"/>
+                <path d="M120 70 A34 34 0 0 0 180 70"/>
+                <rect x="74" y="325" width="152" height="58"/>
+                <rect x="112" y="361" width="76" height="22"/>
+                <path d="M120 325 A34 34 0 0 1 180 325"/>
+              </g>
+            </svg>
+            <div id="pitchLayer" class="pitch-layer"></div>
+          </div>
+
+          <div class="glass pad mt-10">
+            <div class="section-head" style="margin-bottom:6px;">
+              <div class="section-title">Yedekler ve Kadro</div>
+              <span class="section-meta">Dokunarak incele</span>
+            </div>
+            <div id="benchStrip" class="bench-strip"></div>
+          </div>
+        </div>
+
+        <div id="listWrapper" class="hidden">
+          <div id="squadFilterBar" class="filter-row"></div>
+          <div id="playerList" class="player-list mt-8"></div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Tesisler -->
+      <section id="facilitiesView" class="view-stack hidden">
+        <div class="glass pad">
+          <div class="section-head">
+            <div class="section-title">Kulüp Tesisleri</div>
+            <span id="facKpPill" class="section-meta">0 KP</span>
+          </div>
+          <div id="facilityGrid" class="fac-grid"></div>
+          <div style="margin-top:11px;font-size:11px;color:var(--muted);text-align:center;">
+            Tesis yükseltmeleri ve antrenman modülü sıradaki güncellemede açılacaktır.
+          </div>
+        </div>
+
+        <div class="glass pad">
+          <div class="section-head">
+            <div class="section-title">Lig ve Ekonomi Kuralları</div>
+          </div>
+          <div class="rules-box">
+            <div class="rule-item"><b>Lig Formatı</b><span>8 takımlı sezonlar</span></div>
+            <div class="rule-item"><b>Maç Saati</b><span>Her gün 21:00 (TR)</span></div>
+            <div class="rule-item"><b>Oyun Ekonomisi</b><span>Yalnızca oyun içi KP</span></div>
+            <div class="rule-item"><b>Gizlilik</b><span>KVKK uyumlu minimum veri</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Fixed Bottom Navigation (Only shown on Dashboard) -->
+  <nav id="bottomNav" class="bottom-nav hidden" aria-label="Ana menü">
+    <button class="nav-btn active" data-nav="hub" type="button">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v6c0 5-3.5 7.5-8 8.5C7.5 20.5 4 18 4 13V7l8-4z"/></svg>
+      <span>Merkez</span>
+    </button>
+    <button class="nav-btn" data-nav="squad" type="button">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>Kadro</span>
+    </button>
+    <button class="nav-btn" data-nav="facilities" type="button">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+      <span>Tesisler</span>
+    </button>
+  </nav>
+
+  <!-- Player Detail Sheet -->
+  <div id="playerModal" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">Oyuncu Kartı</div>
+        <button id="closePlayerModal" class="icon-btn" type="button" aria-label="Kapat">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="playerModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Settings / Debug Sheet -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">Sunucu Ayarları</div>
+        <button id="closeSettingsModal" class="icon-btn" type="button" aria-label="Kapat">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="input-label-row">
+        <span class="input-label">Backend Sunucu Adresi</span>
+      </div>
+      <input id="apiUrlInput" type="url" placeholder="https://web-production-0791aa4b.up.railway.app" />
+      <div class="row-2 mt-10">
+        <button id="testConnBtn" class="btn btn-ghost" type="button">Bağlantıyı Test Et</button>
+        <button id="reloadBtn" class="btn btn-ghost" type="button">Yeniden Bağlan</button>
+      </div>
+      <div id="connResult" class="mono mt-10">Henüz test yapılmadı.</div>
+    </div>
   </div>
 
   <script>
@@ -308,100 +1153,145 @@
 
     const SHIELD_LABELS = {
       classic: "Klasik", modern: "Modern", heater: "Kalkan", round: "Yuvarlak", diamond: "Elmas",
-      crest: "Arma", hexagon: "Altıgen", oval: "Oval", banner: "Flama", imperial: "İmparator"
+      crest: "Arma", hexagon: "Altıgen", oval: "Oval", banner: "Flama", imperial: "Asil"
     };
     const PATTERN_LABELS = {
       stripes: "Çubuklu", solid: "Düz", hoops: "Enine", halves: "Parçalı", quarters: "Dama",
-      sash: "Kuşaklı", chevron: "Şevron", cross: "Artı", v_neck: "V Desen", pinstripes: "İnce Çizgi",
-      gradient: "Geçişli", starburst: "Yıldız Işık"
+      sash: "Kuşaklı", chevron: "Şevron", cross: "Artı", v_neck: "V Yaka", pinstripes: "İnce",
+      gradient: "Geçişli", starburst: "Işık"
     };
-    const ICON_MAP = {
-      ball: ["⚽", "Top"], star: ["⭐", "Yıldız"], eagle: ["🦅", "Kartal"], lion: ["🦁", "Aslan"],
-      crown: ["👑", "Taç"], bolt: ["⚡", "Şimşek"], flame: ["🔥", "Alev"], anchor: ["⚓", "Çapa"],
-      wolf: ["🐺", "Kurt"], shield_star: ["🛡️", "Kalkan Yıldız"], torch: ["🔦", "Meşale"],
-      wings: ["🪽", "Kanat"], crescent: ["🌙", "Hilal"], comet: ["☄️", "Kuyruklu"], trophy: ["🏆", "Kupa"]
+    const ICON_LABELS = {
+      ball: "Top", star: "Yıldız", eagle: "Kartal", lion: "Aslan", crown: "Taç",
+      bolt: "Şimşek", flame: "Alev", anchor: "Çapa", wolf: "Kurt", shield_star: "Kalkan",
+      torch: "Meşale", wings: "Kanat", crescent: "Hilal", comet: "Yıldız", trophy: "Kupa"
     };
-    const RARITY_LABELS = {
-      common: "Sıradan", uncommon: "Nadir", rare: "Özel", epic: "Destansı", legendary: "Efsane"
+    const RARITY_META = {
+      common: { label: "Sıradan", color: "#94a3b8" },
+      uncommon: { label: "Nadir", color: "#34d399" },
+      rare: { label: "Özel", color: "#38bdf8" },
+      epic: { label: "Destansı", color: "#a78bfa" },
+      legendary: { label: "Efsane", color: "#facc15" }
+    };
+    const POS_META = {
+      KL: "Kaleci", DF: "Defans", OS: "Orta Saha", FV: "Forvet"
     };
 
-    let svgCounter = 0;
-    let badgeState = {
-      shield: "classic",
-      pattern: "stripes",
-      color1: "#1E3A8A",
-      color2: "#FACC15",
-      icon: "ball"
+    const ICON_SVGS = {
+      ball: `<circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.9"/><polygon points="12,7.6 15.6,10.3 14.2,14.5 9.8,14.5 8.4,10.3" fill="currentColor"/><path d="M12 3.4v4.2M15.6 10.3l4.2-1.5M14.2 14.5l2.7 3.8M9.8 14.5l-2.7 3.8M8.4 10.3L4.2 8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>`,
+      star: `<path fill="currentColor" d="M12 2.4l2.85 5.85 6.45.9-4.68 4.55 1.12 6.4L12 17.05 6.26 20.1l1.12-6.4L2.7 9.15l6.45-.9z"/>`,
+      eagle: `<path fill="currentColor" d="M12 4.3l1.3 2.1L16 5.8l-1.2 2.2c2.4-.7 4.7-2 6.3-3.6-.3 2.8-1.5 5.1-3.5 6.8l1.6.4c-1.5 1.8-3.4 2.8-5.4 3.1L12 20.6l-1.8-5.9c-2-.3-3.9-1.3-5.4-3.1l1.6-.4C4.4 9.5 3.2 7.2 2.9 4.4c1.6 1.6 3.9 2.9 6.3 3.6L8 5.8l2.7.6z"/>`,
+      lion: `<path fill="currentColor" d="M12 2.6l2 2.2 2.8-.7.7 2.8 2.8 1.1-1 2.7 1.4 2.5-2.3 1.8-.3 2.8-2.9.6-1.9 2.2-1.3-1.4-1.3 1.4-1.9-2.2-2.9-.6-.3-2.8-2.3-1.8 1.4-2.5-1-2.7 2.8-1.1.7-2.8 2.8.7z"/><path fill="rgba(5,10,20,0.8)" d="M8.7 10.6h2.2l-.7 1.4h-1zM13.1 10.6h2.2l-.5 1.4h-1zM10.4 13.8h3.2L12 15.6z"/>`,
+      crown: `<path fill="currentColor" d="M3 17.6h18V20H3zm0-2.1L4.7 6.8l4.3 3.9L12 4.3l3 6.4 4.3-3.9L21 15.5z"/>`,
+      bolt: `<path fill="currentColor" d="M13.8 2L5 13.1h5.8L9.5 22 19 10.5h-5.8z"/>`,
+      flame: `<path fill="currentColor" d="M12.7 2.2c.8 2.6-.3 4.7-1.6 6.2-.5-1.4-1.4-2.4-2.2-3.1C8.6 7.9 6 9.8 6 13.6a6 6 0 0012 0c0-3.4-2.2-6-3.7-7.7-.2 1.3-.9 2.1-1.6 2.6.8-2.2.8-4.5 0-6.3z"/>`,
+      anchor: `<path fill="currentColor" d="M12 2.8a2.3 2.3 0 100 4.6 2.3 2.3 0 000-4.6zm-1 5.4h2v2.4h3.5v2H13v6a5.1 5.1 0 004.3-3.2l-1.5-.6 3-1.3.4 3.3-1.4-.5a7.2 7.2 0 01-5.8 4.6 7.2 7.2 0 01-5.8-4.6l-1.4.5.4-3.3 3 1.3-1.5.6A5.1 5.1 0 0011 18.6v-6H7.5v-2H11z"/>`,
+      wolf: `<path fill="currentColor" d="M4.2 3.8L8.6 7h6.8l4.4-3.2-1.2 6.8 2 3.1-3.3 1.4L12 21l-5.3-5.9L3.4 13.7l2-3.1z"/><path fill="rgba(5,10,20,0.82)" d="M7.6 10.6l2.9 1.1-2.2 1zM16.4 10.6l-2.9 1.1 2.2 1zM10.7 15.2h2.6L12 17z"/>`,
+      shield_star: `<path fill="currentColor" d="M12 2.5L4.5 5.4v5.7c0 4.9 3.2 8.7 7.5 10.4 4.3-1.7 7.5-5.5 7.5-10.4V5.4z"/><path fill="rgba(5,10,20,0.85)" d="M12 7.3l1.2 2.5 2.8.4-2 2 .5 2.8-2.5-1.4L9.5 15l.5-2.8-2-2 2.8-.4z"/>`,
+      torch: `<path fill="currentColor" d="M10.1 12.6h3.8L13 21h-2zm-1.7-2.1h7.2l-.9 1.7H9.3zm3.6-8.2c1.8 2 3.3 3.7 3.3 5.5a3.3 3.3 0 01-6.6 0c0-1.4 1.1-2.8 2-4-.1 1 .2 1.6.7 2 .4-1.1.7-2.2.6-3.5z"/>`,
+      wings: `<path fill="currentColor" d="M12 10.4l2.2-1.8c2.6-2.1 5.4-3.2 7.8-3.4-.5 2.1-1.8 3.6-3.5 4.6l1.7.3c-1.1 1.6-2.7 2.6-4.5 3l1.1.6c-1.4 1.2-3.1 1.8-4.8 1.9-1.7-.1-3.4-.7-4.8-1.9l1.1-.6c-1.8-.4-3.4-1.4-4.5-3l1.7-.3C3.8 8.8 2.5 7.3 2 5.2c2.4.2 5.2 1.3 7.8 3.4z"/>`,
+      crescent: `<path fill="currentColor" d="M14.2 3.4a8.6 8.6 0 106.2 13 6.9 6.9 0 11-6.2-13zm2.9 3.1l.9 1.9 2.1.3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2-1.5-1.4 2.1-.3z"/>`,
+      comet: `<circle cx="16.4" cy="7.6" r="3.6" fill="currentColor"/><path fill="currentColor" d="M12.7 8.4L3 14l4.7-.2L4.2 19l7.5-4.3-.4 2.8L15.6 11z"/>`,
+      trophy: `<path fill="currentColor" d="M7 4h10v2h3v3.2c0 2.5-1.8 4.4-4.2 4.7a5 5 0 01-2.8 2.4V19h3.5v2h-9v-2H11v-2.7a5 5 0 01-2.8-2.4C5.8 13.6 4 11.7 4 9.2V6h3zm-1 4v1.2c0 1.4.8 2.5 2 2.9V8zm12 0h-2v4.1c1.2-.4 2-1.5 2-2.9z"/>`
     };
+
+    const FAC_META = [
+      { key: "stadium_level", label: "Stadyum", desc: "Maç günü atmosferi ve gelir", icon: `<path d="M2 10c0-3 4.5-5 10-5s10 2 10 5v6c0 3-4.5 5-10 5s-10-2-10-5z"/><path d="M2 10c0 3 4.5 5 10 5s10-2 10-5"/>` },
+      { key: "training_level", label: "Antrenman", desc: "Günlük oyuncu gelişimi", icon: `<path d="M6.5 6.5l11 11"/><path d="M14 4l6 6"/><path d="M4 14l6 6"/><path d="M3 17l4 4"/><path d="M17 3l4 4"/>` },
+      { key: "academy_level", label: "Altyapı", desc: "Genç yetenek keşfi", icon: `<path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M6 10.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5"/>` },
+      { key: "medical_level", label: "Sağlık Merkezi", desc: "Enerji yenileme ve koruma", icon: `<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>` }
+    ];
+
+    let svgCounter = 0;
+    let badgeState = { shield: "classic", pattern: "stripes", color1: "#1E3A8A", color2: "#FACC15", icon: "eagle" };
     let badgeOptions = DEFAULT_BADGE_OPTIONS;
+    let currentClubData = null;
+    let currentUserData = null;
+    let activeFilter = "all";
+    let toastTimer = null;
+    let countdownTimer = null;
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       try {
         tg.ready();
         tg.expand();
+        if (tg.setHeaderColor) tg.setHeaderColor("#050a14");
+        if (tg.setBackgroundColor) tg.setBackgroundColor("#050a14");
+      } catch (e) {}
+    }
+
+    function haptic(type = "light") {
+      try {
+        if (!tg || !tg.HapticFeedback) return;
+        if (type === "success" || type === "error" || type === "warning") {
+          tg.HapticFeedback.notificationOccurred(type);
+        } else {
+          tg.HapticFeedback.impactOccurred(type);
+        }
       } catch (e) {}
     }
 
     function getSavedApiUrl() {
-      try {
-        return localStorage.getItem(STORAGE_KEY) || DEFAULT_API;
-      } catch (e) {
-        return DEFAULT_API;
-      }
+      try { return localStorage.getItem(STORAGE_KEY) || DEFAULT_API; } catch (e) { return DEFAULT_API; }
     }
-
-    function setSavedApiUrl(url) {
-      try {
-        localStorage.setItem(STORAGE_KEY, url);
-      } catch (e) {}
-    }
-
     function getApiBase() {
-      const input = document.getElementById("apiUrlInput");
-      const raw = (input.value || DEFAULT_API).trim().replace(/\/+$/, "");
-      setSavedApiUrl(raw);
-      return raw;
+      const val = (document.getElementById("apiUrlInput").value || DEFAULT_API).trim().replace(/\/+$/, "");
+      try { localStorage.setItem(STORAGE_KEY, val); } catch (e) {}
+      return val;
     }
-
     function getInitData() {
       return tg && tg.initData ? tg.initData : "";
     }
-
     function escapeHtml(value) {
       return String(value ?? "").replace(/[&<>"']/g, function (ch) {
         return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[ch];
       });
     }
+    function hexLuminance(hex) {
+      const c = String(hex || "#000000").replace("#", "");
+      if (c.length !== 6) return 0.4;
+      const r = parseInt(c.slice(0, 2), 16) / 255;
+      const g = parseInt(c.slice(2, 4), 16) / 255;
+      const b = parseInt(c.slice(4, 6), 16) / 255;
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+    function hexToRgba(hex, alpha) {
+      const c = String(hex || "#1e3a8a").replace("#", "");
+      if (c.length !== 6) return `rgba(30,58,138,${alpha})`;
+      return `rgba(${parseInt(c.slice(0, 2), 16)},${parseInt(c.slice(2, 4), 16)},${parseInt(c.slice(4, 6), 16)},${alpha})`;
+    }
+    function shortName(full) {
+      const parts = String(full || "").trim().split(/\s+/);
+      return parts.length > 1 ? parts[parts.length - 1] : (parts[0] || "Oyuncu");
+    }
 
-    function showAlert(msg, type = "info") {
-      const box = document.getElementById("alertBox");
-      box.className = "alert " + type;
-      box.textContent = msg;
+    function showToast(msg, type = "info") {
+      const box = document.getElementById("toastBox");
+      document.getElementById("toastText").textContent = msg;
+      box.className = "toast " + type;
       box.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      if (type !== "err") {
+        toastTimer = setTimeout(() => box.classList.add("hidden"), 4200);
+      }
     }
+    document.getElementById("toastClose").onclick = () => document.getElementById("toastBox").classList.add("hidden");
 
-    function hideAlert() {
-      document.getElementById("alertBox").classList.add("hidden");
-    }
-
-    function setPill(text, cls = "") {
+    function setConn(text, cls = "") {
       const pill = document.getElementById("connPill");
-      pill.className = "pill" + (cls ? " " + cls : "");
-      pill.textContent = text;
+      pill.className = "status-dot" + (cls ? " " + cls : "");
+      document.getElementById("connText").textContent = text;
     }
 
-    function showSection(id) {
-      ["loadingView", "noTgView", "createClubView", "dashboardView"].forEach(function (secId) {
-        const el = document.getElementById(secId);
-        if (secId === id) {
-          el.classList.remove("hidden");
-          if (secId === "dashboardView") el.style.display = "flex";
-        } else {
-          el.classList.add("hidden");
-          if (secId === "dashboardView") el.style.display = "none";
-        }
+    function showScreen(id) {
+      ["loadingView", "noTgView", "createClubView", "dashboardView"].forEach(sec => {
+        document.getElementById(sec).classList.toggle("hidden", sec !== id);
       });
+      const isDash = id === "dashboardView";
+      document.getElementById("bottomNav").classList.toggle("hidden", !isDash);
+      document.getElementById("appRoot").classList.toggle("has-nav", isDash);
+      document.getElementById("kpHeaderChip").classList.toggle("hidden", !isDash);
+      document.getElementById("connPill").classList.toggle("hidden", isDash);
     }
 
     async function apiFetch(path, options = {}) {
@@ -409,26 +1299,18 @@
       const headers = Object.assign({}, options.headers || {});
       const initData = getInitData();
       if (initData) headers["X-Telegram-Init-Data"] = initData;
-      if (options.body && !headers["Content-Type"]) {
-        headers["Content-Type"] = "application/json";
-      }
+      if (options.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
 
       const res = await fetch(base + path, {
         method: options.method || "GET",
-        headers: headers,
+        headers,
         body: options.body ? JSON.stringify(options.body) : undefined
       });
-
-      const text = await res.text();
+      const raw = await res.text();
       let data = {};
-      try {
-        data = text ? JSON.parse(text) : {};
-      } catch (e) {
-        data = { detail: text || "Sunucudan okunamayan yanıt geldi." };
-      }
-
+      try { data = raw ? JSON.parse(raw) : {}; } catch (e) { data = { detail: raw || "Geçersiz sunucu yanıtı." }; }
       if (!res.ok) {
-        const err = new Error(data.detail || ("HTTP " + res.status + " hatası"));
+        const err = new Error(data.detail || ("HTTP " + res.status));
         err.status = res.status;
         throw err;
       }
@@ -437,248 +1319,624 @@
 
     function getShieldPath(shield) {
       switch (shield) {
-        case "round": return "M50 6 A44 44 0 1 1 49.99 6 Z";
-        case "oval": return "M50 5 C78 5, 92 27, 92 55 C92 83, 78 105, 50 105 C22 105, 8 83, 8 55 C8 27, 22 5, 50 5 Z";
+        case "round": return "M50 8 A42 42 0 1 1 49.99 8 Z";
+        case "oval": return "M50 6 C78 6, 91 28, 91 56 C91 84, 78 104, 50 104 C22 104, 9 84, 9 56 C9 28, 22 6, 50 6 Z";
         case "diamond": return "M50 5 L92 55 L50 105 L8 55 Z";
-        case "hexagon": return "M50 5 L90 27 L90 83 L50 105 L10 83 L10 27 Z";
-        case "modern": return "M14 10 L86 10 L90 58 C90 82, 70 96, 50 105 C30 96, 10 82, 10 58 Z";
-        case "heater": return "M12 10 L88 10 L88 52 C88 78, 70 94, 50 105 C30 94, 12 78, 12 52 Z";
-        case "banner": return "M14 8 L86 8 L86 82 L50 105 L14 82 Z";
-        case "imperial": return "M20 12 L50 4 L80 12 L90 48 C90 78, 72 96, 50 106 C28 96, 10 78, 10 48 Z";
-        case "crest": return "M14 16 Q50 4 86 16 L84 62 Q72 94 50 105 Q28 94 16 62 Z";
-        default: return "M12 10 L88 10 L88 56 C88 80, 72 96, 50 105 C28 96, 12 80, 12 56 Z";
+        case "hexagon": return "M50 6 L90 28 L90 82 L50 104 L10 82 L10 28 Z";
+        case "modern": return "M14 10 L86 10 L89 58 C89 82, 70 96, 50 105 C30 96, 11 82, 11 58 Z";
+        case "heater": return "M13 10 L87 10 L87 52 C87 78, 70 94, 50 105 C30 94, 13 78, 13 52 Z";
+        case "banner": return "M15 8 L85 8 L85 81 L50 105 L15 81 Z";
+        case "imperial": return "M20 12 L50 4 L80 12 L89 48 C89 78, 72 96, 50 105 C28 96, 11 78, 11 48 Z";
+        case "crest": return "M15 16 Q50 4 85 16 L83 62 Q71 94 50 105 Q29 94 17 62 Z";
+        default: return "M13 10 L87 10 L87 55 C87 80, 72 95, 50 105 C28 95, 13 80, 13 55 Z";
       }
     }
 
-    function renderBadgeSvg(badge, size = 76) {
+    function renderPatternSvg(pattern, c1, c2, uid) {
+      if (pattern === "stripes") {
+        return `<rect x="18" y="0" width="13" height="112" fill="${c2}"/><rect x="43.5" y="0" width="13" height="112" fill="${c2}"/><rect x="69" y="0" width="13" height="112" fill="${c2}"/>`;
+      }
+      if (pattern === "hoops") {
+        return `<rect x="0" y="22" width="100" height="14" fill="${c2}"/><rect x="0" y="49" width="100" height="14" fill="${c2}"/><rect x="0" y="76" width="100" height="14" fill="${c2}"/>`;
+      }
+      if (pattern === "halves") {
+        return `<rect x="50" y="0" width="50" height="112" fill="${c2}"/>`;
+      }
+      if (pattern === "quarters") {
+        return `<rect x="50" y="0" width="50" height="55" fill="${c2}"/><rect x="0" y="55" width="50" height="57" fill="${c2}"/>`;
+      }
+      if (pattern === "sash") {
+        return `<polygon points="0,18 20,0 100,88 80,112" fill="${c2}"/>`;
+      }
+      if (pattern === "chevron") {
+        return `<polygon points="0,40 50,74 100,40 100,60 50,94 0,60" fill="${c2}"/>`;
+      }
+      if (pattern === "cross") {
+        return `<rect x="41" y="0" width="18" height="112" fill="${c2}"/><rect x="0" y="46" width="100" height="18" fill="${c2}"/>`;
+      }
+      if (pattern === "v_neck") {
+        return `<polygon points="6,0 94,0 50,58" fill="${c2}"/>`;
+      }
+      if (pattern === "pinstripes") {
+        return [14, 26, 38, 50, 62, 74, 86].map(x => `<rect x="${x}" y="0" width="3.5" height="112" fill="${c2}"/>`).join("");
+      }
+      if (pattern === "gradient") {
+        return `<rect x="0" y="0" width="100" height="112" fill="url(#${uid}g)"/>`;
+      }
+      if (pattern === "starburst") {
+        return `<polygon points="50,55 0,0 26,0" fill="${c2}"/><polygon points="50,55 74,0 100,0" fill="${c2}"/><polygon points="50,55 100,82 100,112 74,112" fill="${c2}"/><polygon points="50,55 26,112 0,112 0,82" fill="${c2}"/>`;
+      }
+      return "";
+    }
+
+    function renderBadgeSvg(badge, size = 84, showIcon = true) {
       svgCounter += 1;
-      const uid = "b" + svgCounter;
+      const uid = "cm" + svgCounter;
       const c1 = badge.color1 || "#1E3A8A";
       const c2 = badge.color2 || "#FACC15";
-      const p = badge.pattern || "stripes";
       const d = getShieldPath(badge.shield || "classic");
-      const iconEmoji = (ICON_MAP[badge.icon] && ICON_MAP[badge.icon][0]) || "⚽";
-
-      let defs = `<clipPath id="${uid}c"><path d="${d}" /></clipPath>`;
-      let pat = "";
-      if (p === "stripes") {
-        pat = `<rect x="20" y="0" width="14" height="110" fill="${c2}"/><rect x="43" y="0" width="14" height="110" fill="${c2}"/><rect x="66" y="0" width="14" height="110" fill="${c2}"/>`;
-      } else if (p === "hoops") {
-        pat = `<rect x="0" y="24" width="100" height="14" fill="${c2}"/><rect x="0" y="50" width="100" height="14" fill="${c2}"/><rect x="0" y="76" width="100" height="14" fill="${c2}"/>`;
-      } else if (p === "halves") {
-        pat = `<rect x="50" y="0" width="50" height="110" fill="${c2}"/>`;
-      } else if (p === "quarters") {
-        pat = `<rect x="50" y="0" width="50" height="55" fill="${c2}"/><rect x="0" y="55" width="50" height="55" fill="${c2}"/>`;
-      } else if (p === "sash") {
-        pat = `<polygon points="0,16 18,0 100,90 82,110" fill="${c2}"/>`;
-      } else if (p === "chevron") {
-        pat = `<polygon points="0,42 50,74 100,42 100,60 50,92 0,60" fill="${c2}"/>`;
-      } else if (p === "cross") {
-        pat = `<rect x="42" y="0" width="16" height="110" fill="${c2}"/><rect x="0" y="45" width="100" height="16" fill="${c2}"/>`;
-      } else if (p === "v_neck") {
-        pat = `<polygon points="10,0 90,0 50,55" fill="${c2}"/>`;
-      } else if (p === "pinstripes") {
-        pat = [16, 28, 40, 52, 64, 76, 88].map(x => `<rect x="${x}" y="0" width="3" height="110" fill="${c2}"/>`).join("");
-      } else if (p === "gradient") {
-        defs += `<linearGradient id="${uid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient>`;
-        pat = `<rect x="0" y="0" width="100" height="110" fill="url(#${uid}g)"/>`;
-      } else if (p === "starburst") {
-        pat = `<polygon points="50,55 0,0 26,0" fill="${c2}"/><polygon points="50,55 74,0 100,0" fill="${c2}"/><polygon points="50,55 100,82 100,110 74,110" fill="${c2}"/><polygon points="50,55 26,110 0,110 0,82" fill="${c2}"/>`;
-      }
+      const iconPath = ICON_SVGS[badge.icon] || ICON_SVGS.ball;
+      const strokeTrim = hexLuminance(c2) > 0.72 ? "#e2e8f0" : c2;
+      const medStroke = hexLuminance(c2) > 0.16 ? c2 : "#e2e8f0";
 
       return `
-        <svg width="${size}" height="${Math.round(size * 1.1)}" viewBox="0 0 100 110" aria-label="Kulüp Arması">
-          <defs>${defs}</defs>
+        <svg width="${size}" height="${Math.round(size * 1.12)}" viewBox="0 0 100 112" aria-label="Kulüp Arması">
+          <defs>
+            <clipPath id="${uid}c"><path d="${d}"/></clipPath>
+            <linearGradient id="${uid}g" x1="0" y1="0" x2="0.2" y2="1">
+              <stop offset="0%" stop-color="${c1}"/>
+              <stop offset="100%" stop-color="${c2}"/>
+            </linearGradient>
+            <linearGradient id="${uid}gloss" x1="0" y1="0" x2="0.8" y2="0.9">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.30"/>
+              <stop offset="48%" stop-color="#ffffff" stop-opacity="0.06"/>
+              <stop offset="52%" stop-color="#000000" stop-opacity="0"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.30"/>
+            </linearGradient>
+          </defs>
           <g clip-path="url(#${uid}c)">
-            <rect x="0" y="0" width="100" height="110" fill="${c1}" />
-            ${pat}
+            <rect x="0" y="0" width="100" height="112" fill="${c1}"/>
+            ${renderPatternSvg(badge.pattern || "stripes", c1, c2, uid)}
+            <rect x="0" y="0" width="100" height="112" fill="url(#${uid}gloss)"/>
           </g>
-          <path d="${d}" fill="none" stroke="${c2}" stroke-width="5" />
-          <circle cx="50" cy="56" r="19" fill="rgba(7,13,25,0.68)" stroke="#fff" stroke-width="2" />
-          <text x="50" y="64" text-anchor="middle" font-size="22">${iconEmoji}</text>
+          <path d="${d}" fill="none" stroke="rgba(0,0,0,0.55)" stroke-width="8"/>
+          <path d="${d}" fill="none" stroke="${strokeTrim}" stroke-width="4.4"/>
+          <path d="${d}" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+          ${showIcon ? `
+            <circle cx="50" cy="56" r="20.5" fill="rgba(5,10,20,0.82)" stroke="${medStroke}" stroke-width="2.2"/>
+            <g transform="translate(35,41) scale(1.25)" style="color:#f8fafc;">${iconPath}</g>
+          ` : ""}
         </svg>
       `;
     }
 
-    function updateBadgePreview() {
-      document.getElementById("badgePreview").innerHTML = renderBadgeSvg(badgeState, 88);
+    function setHeaderLogo(badge) {
+      const box = document.getElementById("brandMark");
+      if (badge) {
+        box.className = "brand-logo has-club";
+        box.innerHTML = renderBadgeSvg(badge, 36, true);
+      } else {
+        box.className = "brand-logo";
+        box.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" style="color:#032617;">${ICON_SVGS.ball}</svg>`;
+      }
+    }
+
+    function updateStagePreview(animate = false) {
+      const badgeEl = document.getElementById("badgePreview");
+      badgeEl.innerHTML = renderBadgeSvg(badgeState, 110, true);
+      if (animate) {
+        badgeEl.classList.remove("pop");
+        void badgeEl.offsetWidth;
+        badgeEl.classList.add("pop");
+        setTimeout(() => badgeEl.classList.remove("pop"), 220);
+      }
       const nameVal = document.getElementById("clubNameInput").value.trim();
       document.getElementById("previewName").textContent = nameVal || "Kulüp Adı";
+      document.getElementById("nameCount").textContent = `${nameVal.length} / 24`;
+
+      const stage = document.getElementById("previewStage");
+      stage.style.background = `
+        radial-gradient(circle at 50% 34%, ${hexToRgba(badgeState.color2, 0.22)}, transparent 56%),
+        radial-gradient(circle at 50% 65%, ${hexToRgba(badgeState.color1, 0.34)}, transparent 65%),
+        linear-gradient(180deg, #0d1a30 0%, #07101f 100%)
+      `;
     }
 
-    function buildBadgeSelectors(opts) {
-      badgeOptions = opts || DEFAULT_BADGE_OPTIONS;
-      const shieldSel = document.getElementById("shieldSelect");
-      const patternSel = document.getElementById("patternSelect");
-      const iconSel = document.getElementById("iconSelect");
+    function renderStudioPickers(opts) {
+      badgeOptions = {
+        shields: (opts && Array.isArray(opts.shields) && opts.shields.length) ? opts.shields : DEFAULT_BADGE_OPTIONS.shields,
+        patterns: (opts && Array.isArray(opts.patterns) && opts.patterns.length) ? opts.patterns : DEFAULT_BADGE_OPTIONS.patterns,
+        colors: (opts && Array.isArray(opts.colors) && opts.colors.length) ? opts.colors : DEFAULT_BADGE_OPTIONS.colors,
+        icons: (opts && Array.isArray(opts.icons) && opts.icons.length) ? opts.icons : DEFAULT_BADGE_OPTIONS.icons
+      };
+      if (!badgeOptions.shields.includes(badgeState.shield)) badgeState.shield = badgeOptions.shields[0];
+      if (!badgeOptions.patterns.includes(badgeState.pattern)) badgeState.pattern = badgeOptions.patterns[0];
+      if (!badgeOptions.icons.includes(badgeState.icon)) badgeState.icon = badgeOptions.icons[0];
+      if (!badgeOptions.colors.includes(badgeState.color1)) badgeState.color1 = badgeOptions.colors[0];
+      if (!badgeOptions.colors.includes(badgeState.color2)) badgeState.color2 = badgeOptions.colors[1] || badgeOptions.colors[0];
 
-      shieldSel.innerHTML = badgeOptions.shields.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(SHIELD_LABELS[s] || s)}</option>`).join("");
-      patternSel.innerHTML = badgeOptions.patterns.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(PATTERN_LABELS[p] || p)}</option>`).join("");
-      iconSel.innerHTML = badgeOptions.icons.map(ic => {
-        const meta = ICON_MAP[ic] || ["⚽", ic];
-        return `<option value="${escapeHtml(ic)}">${meta[0]} ${escapeHtml(meta[1])}</option>`;
-      }).join("");
+      const shieldGrid = document.getElementById("shieldGrid");
+      shieldGrid.innerHTML = badgeOptions.shields.map(s => `
+        <button type="button" class="tile ${badgeState.shield === s ? "active" : ""}" data-shield="${escapeHtml(s)}">
+          ${renderBadgeSvg({ shield: s, pattern: badgeState.pattern, color1: badgeState.color1, color2: badgeState.color2 }, 32, false)}
+          <span>${escapeHtml(SHIELD_LABELS[s] || s)}</span>
+        </button>
+      `).join("");
+      shieldGrid.querySelectorAll(".tile").forEach(btn => {
+        btn.onclick = () => {
+          badgeState.shield = btn.dataset.shield;
+          haptic("light");
+          renderStudioPickers(badgeOptions);
+        };
+      });
 
-      shieldSel.value = badgeState.shield;
-      patternSel.value = badgeState.pattern;
-      iconSel.value = badgeState.icon;
+      const patternGrid = document.getElementById("patternGrid");
+      patternGrid.innerHTML = badgeOptions.patterns.map(p => `
+        <button type="button" class="tile ${badgeState.pattern === p ? "active" : ""}" data-pattern="${escapeHtml(p)}">
+          ${renderBadgeSvg({ shield: badgeState.shield, pattern: p, color1: badgeState.color1, color2: badgeState.color2 }, 34, false)}
+          <span>${escapeHtml(PATTERN_LABELS[p] || p)}</span>
+        </button>
+      `).join("");
+      patternGrid.querySelectorAll(".tile").forEach(btn => {
+        btn.onclick = () => {
+          badgeState.pattern = btn.dataset.pattern;
+          haptic("light");
+          renderStudioPickers(badgeOptions);
+        };
+      });
 
-      shieldSel.onchange = () => { badgeState.shield = shieldSel.value; updateBadgePreview(); };
-      patternSel.onchange = () => { badgeState.pattern = patternSel.value; updateBadgePreview(); };
-      iconSel.onchange = () => { badgeState.icon = iconSel.value; updateBadgePreview(); };
+      const iconGrid = document.getElementById("iconGrid");
+      iconGrid.innerHTML = badgeOptions.icons.map(ic => `
+        <button type="button" class="tile ${badgeState.icon === ic ? "active" : ""}" data-icon="${escapeHtml(ic)}">
+          <svg width="24" height="24" viewBox="0 0 24 24" style="color:${badgeState.icon === ic ? "#34d399" : "#e2e8f0"};">${ICON_SVGS[ic] || ICON_SVGS.ball}</svg>
+          <span>${escapeHtml(ICON_LABELS[ic] || ic)}</span>
+        </button>
+      `).join("");
+      iconGrid.querySelectorAll(".tile").forEach(btn => {
+        btn.onclick = () => {
+          badgeState.icon = btn.dataset.icon;
+          haptic("light");
+          renderStudioPickers(badgeOptions);
+        };
+      });
 
-      renderSwatches("color1Swatches", "color1");
-      renderSwatches("color2Swatches", "color2");
-      updateBadgePreview();
+      renderColorRow("color1Swatches", "color1");
+      renderColorRow("color2Swatches", "color2");
+      updateStagePreview(false);
     }
 
-    function renderSwatches(containerId, key) {
-      const box = document.getElementById(containerId);
+    function renderColorRow(id, key) {
+      const box = document.getElementById(id);
       box.innerHTML = badgeOptions.colors.map(hex =>
         `<button type="button" class="swatch ${badgeState[key] === hex ? "active" : ""}" style="background:${escapeHtml(hex)}" data-color="${escapeHtml(hex)}" aria-label="${escapeHtml(hex)}"></button>`
       ).join("");
       box.querySelectorAll(".swatch").forEach(btn => {
         btn.onclick = () => {
-          badgeState[key] = btn.getAttribute("data-color");
-          renderSwatches(containerId, key);
-          updateBadgePreview();
+          badgeState[key] = btn.dataset.color;
+          haptic("light");
+          renderStudioPickers(badgeOptions);
         };
       });
     }
 
-    function renderDashboard(data) {
-      const club = data.club || {};
-      const tactic = data.tactic || {};
-      const players = Array.isArray(data.players) ? data.players : [];
-      const lineupSet = new Set(tactic.lineup_player_ids || []);
-      const benchSet = new Set(tactic.bench_player_ids || []);
+    function startCountdown() {
+      clearInterval(countdownTimer);
+      function tick() {
+        const now = new Date();
+        const trNow = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Istanbul" }));
+        const target = new Date(trNow);
+        target.setHours(21, 0, 0, 0);
+        if (trNow >= target) target.setDate(target.getDate() + 1);
+        const diff = Math.max(0, Math.floor((target - trNow) / 1000));
+        const hh = String(Math.floor(diff / 3600)).padStart(2, "0");
+        const mm = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+        const ss = String(diff % 60).padStart(2, "0");
+        document.getElementById("matchCountdown").textContent = `${hh}:${mm}:${ss}`;
+      }
+      tick();
+      countdownTimer = setInterval(tick, 1000);
+    }
 
-      document.getElementById("clubBadge").innerHTML = renderBadgeSvg(club.badge || badgeState, 66);
-      document.getElementById("clubName").textContent = club.name || "—";
-      document.getElementById("clubTactic").textContent =
-        `${tactic.formation || "4-4-2"} · ${tactic.play_style || "Dengeli"} · Pres: ${tactic.pressing || "Orta"}`;
-      document.getElementById("kpBalance").textContent = Number(club.kp_balance || 0).toLocaleString("tr-TR");
-      document.getElementById("avgGen").textContent = Number(data.team_avg_gen || 0).toFixed(1);
-      document.getElementById("playerCount").textContent = data.player_count || players.length;
+    function energyColor(val) {
+      if (val < 50) return "#ef4444";
+      if (val < 75) return "#f59e0b";
+      return "#10b981";
+    }
 
-      const sorted = [...players].sort((a, b) => {
-        const rank = p => lineupSet.has(p.id) ? 0 : (benchSet.has(p.id) ? 1 : 2);
-        const r = rank(a) - rank(b);
-        return r !== 0 ? r : (b.gen - a.gen);
+    function openPlayerModal(p, lineupSet, benchSet) {
+      haptic("light");
+      const pid = String(p.id);
+      const status = lineupSet.has(pid) ? `<span class="tag xi">İlk 11</span>` : (benchSet.has(pid) ? `<span class="tag sub">Yedek</span>` : `<span class="tag">Kadro Dışı</span>`);
+      const rarKey = String(p.rarity || "common").toLowerCase();
+      const rar = RARITY_META[rarKey] || { label: p.rarity || "Sıradan", color: "#94a3b8" };
+      const energy = Math.max(0, Math.min(100, Number(p.energy ?? 100)));
+
+      const bars = [
+        ["Hücum", Number(p.huc || 0), "#ef4444"],
+        ["Savunma", Number(p.sav || 0), "#38bdf8"],
+        ["Dayanıklılık", Number(p.day || 0), "#10b981"],
+        ["Form", Number(p.frm || 0), "#facc15"],
+        ["Enerji", energy, energyColor(energy)]
+      ];
+
+      document.getElementById("playerModalBody").innerHTML = `
+        <div class="player-hero">
+          <div class="big-ovr pos-bg-${escapeHtml(p.position)}">
+            <b>${escapeHtml(p.gen)}</b>
+            <small>${escapeHtml(p.position)}</small>
+          </div>
+          <div style="min-width:0;flex:1;">
+            <div style="font-family:var(--font-sport);font-size:24px;font-weight:900;line-height:1.05;text-transform:uppercase;">${escapeHtml(p.name)}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">${escapeHtml(POS_META[p.position] || p.position)} · ${escapeHtml(p.age)} yaş</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+              ${status}
+              <span class="tag" style="color:${rar.color};border:1px solid ${rar.color}55;background:${rar.color}1a;">${escapeHtml(rar.label)}</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          ${bars.map(([lbl, val, col]) => `
+            <div class="stat-bar-row">
+              <div class="stat-bar-top"><span>${lbl}</span><span style="color:${col};">${Math.round(val)}</span></div>
+              <div class="stat-bar-track"><i style="width:${Math.max(4, Math.min(100, val))}%;background:${col};"></i></div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      document.getElementById("playerModal").classList.remove("hidden");
+    }
+
+    function computeRowX(count) {
+      if (count <= 1) return [50];
+      if (count === 2) return [32, 68];
+      if (count === 3) return [22, 50, 78];
+      if (count === 4) return [15, 38.3, 61.7, 85];
+      if (count === 5) return [12, 31, 50, 69, 88];
+      return Array.from({ length: count }, (_, i) => 11 + (78 * i) / (count - 1));
+    }
+
+    function renderPitch(players, lineupSet, benchSet, clubBadge) {
+      let xi = players.filter(p => lineupSet.has(String(p.id)));
+      if (xi.length < 11) {
+        const sorted = [...players].sort((a, b) => b.gen - a.gen);
+        xi = sorted.slice(0, 11);
+      }
+      const rows = [
+        { pos: "FV", y: 17, list: xi.filter(p => p.position === "FV") },
+        { pos: "OS", y: 42, list: xi.filter(p => p.position === "OS") },
+        { pos: "DF", y: 67, list: xi.filter(p => p.position === "DF") },
+        { pos: "KL", y: 86, list: xi.filter(p => p.position === "KL") }
+      ];
+      const placedIds = new Set(rows.flatMap(r => r.list.map(p => String(p.id))));
+      const leftovers = xi.filter(p => !placedIds.has(String(p.id)));
+      if (leftovers.length) rows[1].list.push(...leftovers);
+
+      const c1 = clubBadge.color1 || "#1E3A8A";
+      const c2 = clubBadge.color2 || "#FACC15";
+      const discText = hexLuminance(c1) > 0.62 ? "#0f172a" : "#f8fafc";
+
+      const nodesHtml = [];
+      rows.forEach(row => {
+        const xs = computeRowX(row.list.length);
+        row.list.forEach((p, idx) => {
+          let y = row.y;
+          if (row.list.length >= 4 && (idx === 0 || idx === row.list.length - 1)) {
+            if (row.pos === "DF" || row.pos === "OS") y -= 3;
+          }
+          const ene = Math.max(0, Math.min(100, Number(p.energy ?? 100)));
+          const isGk = p.position === "KL";
+          nodesHtml.push(`
+            <button type="button" class="p-node" style="left:${xs[idx]}%;top:${y}%;" data-pid="${escapeHtml(p.id)}">
+              <div class="p-disc ${isGk ? "gk" : ""}" style="${isGk ? "" : `background:${escapeHtml(c1)};color:${discText};border-color:${escapeHtml(c2)};`}">
+                <span class="num">${escapeHtml(p.gen)}</span>
+                <span class="pos">${escapeHtml(p.position)}</span>
+              </div>
+              <div class="p-ene"><i style="width:${ene}%;background:${energyColor(ene)};"></i></div>
+              <div class="p-label">${escapeHtml(shortName(p.name))}</div>
+            </button>
+          `);
+        });
       });
 
-      document.getElementById("playerList").innerHTML = sorted.map(p => {
-        const statusTag = lineupSet.has(p.id)
-          ? `<span class="tag xi">İlk 11</span>`
-          : (benchSet.has(p.id) ? `<span class="tag sub">Yedek</span>` : "");
-        const energy = Math.max(0, Math.min(100, Number(p.energy ?? 100)));
-        const rar = RARITY_LABELS[String(p.rarity || "").toLowerCase()] || p.rarity || "";
+      const layer = document.getElementById("pitchLayer");
+      layer.innerHTML = nodesHtml.join("");
+      layer.querySelectorAll(".p-node").forEach(btn => {
+        const found = players.find(p => String(p.id) === btn.dataset.pid);
+        if (found) btn.onclick = () => openPlayerModal(found, lineupSet, benchSet);
+      });
+
+      const xiIds = new Set(xi.map(p => String(p.id)));
+      const bench = players.filter(p => !xiIds.has(String(p.id))).sort((a, b) => b.gen - a.gen);
+      const strip = document.getElementById("benchStrip");
+      strip.innerHTML = bench.length
+        ? bench.map(p => `
+          <button type="button" class="bench-chip" data-pid="${escapeHtml(p.id)}">
+            <div class="bench-chip-top">
+              <span class="tag sub" style="padding:1px 4px;">${escapeHtml(p.position)}</span>
+              <b>${escapeHtml(p.gen)}</b>
+            </div>
+            <span>${escapeHtml(p.name)}</span>
+          </button>
+        `).join("")
+        : `<div style="font-size:11.5px;color:var(--muted);">Yedek oyuncu bulunmuyor.</div>`;
+
+      strip.querySelectorAll(".bench-chip").forEach(btn => {
+        const found = players.find(p => String(p.id) === btn.dataset.pid);
+        if (found) btn.onclick = () => openPlayerModal(found, lineupSet, benchSet);
+      });
+    }
+
+    function renderPlayerList(players, lineupSet, benchSet) {
+      const filters = [
+        ["all", "Tümü"], ["xi", "İlk 11"], ["sub", "Yedek"],
+        ["KL", "KL"], ["DF", "DF"], ["OS", "OS"], ["FV", "FV"]
+      ];
+      const fBar = document.getElementById("squadFilterBar");
+      fBar.innerHTML = filters.map(([k, lbl]) =>
+        `<button type="button" class="f-chip ${activeFilter === k ? "active" : ""}" data-filter="${k}">${lbl}</button>`
+      ).join("");
+      fBar.querySelectorAll(".f-chip").forEach(btn => {
+        btn.onclick = () => {
+          activeFilter = btn.dataset.filter;
+          haptic("light");
+          renderPlayerList(players, lineupSet, benchSet);
+        };
+      });
+
+      const filtered = players.filter(p => {
+        const pid = String(p.id);
+        if (activeFilter === "xi") return lineupSet.has(pid);
+        if (activeFilter === "sub") return benchSet.has(pid);
+        if (["KL", "DF", "OS", "FV"].includes(activeFilter)) return p.position === activeFilter;
+        return true;
+      }).sort((a, b) => {
+        const rank = p => lineupSet.has(String(p.id)) ? 0 : (benchSet.has(String(p.id)) ? 1 : 2);
+        const r = rank(a) - rank(b);
+        return r !== 0 ? r : b.gen - a.gen;
+      });
+
+      const listEl = document.getElementById("playerList");
+      listEl.innerHTML = filtered.map(p => {
+        const pid = String(p.id);
+        const rarKey = String(p.rarity || "common").toLowerCase();
+        const tag = lineupSet.has(pid) ? `<span class="tag xi">İlk 11</span>` : (benchSet.has(pid) ? `<span class="tag sub">Yedek</span>` : "");
+        const ene = Math.max(0, Math.min(100, Number(p.energy ?? 100)));
         return `
-          <div class="player-item">
-            <div class="pos-badge pos-${escapeHtml(p.position)}">${escapeHtml(p.position)}</div>
+          <button type="button" class="p-card rar-${escapeHtml(rarKey)}" data-pid="${escapeHtml(p.id)}">
+            <div class="pos-sq pos-bg-${escapeHtml(p.position)}">
+              <span>${escapeHtml(p.position)}</span>
+              <small>${escapeHtml(p.age)}Y</small>
+            </div>
+            <div style="min-width:0;">
+              <div class="p-top">
+                <span class="p-name">${escapeHtml(p.name)}</span>
+                ${tag}
+              </div>
+              <div class="p-attrs">
+                <span class="attr-pill"><em>H</em>${escapeHtml(p.huc)}</span>
+                <span class="attr-pill"><em>S</em>${escapeHtml(p.sav)}</span>
+                <span class="attr-pill"><em>D</em>${escapeHtml(p.day)}</span>
+                <span class="attr-pill"><em>F</em>${escapeHtml(p.frm)}</span>
+              </div>
+              <div class="ene-track"><i style="width:${ene}%;background:${energyColor(ene)};"></i></div>
+            </div>
+            <div class="ovr-col">
+              <div class="ovr-num">${escapeHtml(p.gen)}</div>
+              <div class="ovr-lbl">GEN</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".p-card").forEach(btn => {
+        const found = players.find(p => String(p.id) === btn.dataset.pid);
+        if (found) btn.onclick = () => openPlayerModal(found, lineupSet, benchSet);
+      });
+    }
+
+    function renderDashboard(data) {
+      currentClubData = data;
+      const club = data.club || {};
+      const tactic = data.tactic || {};
+      const badge = club.badge || badgeState;
+      const players = Array.isArray(data.players) ? data.players : [];
+      const lineupSet = new Set((tactic.lineup_player_ids || []).map(String));
+      const benchSet = new Set((tactic.bench_player_ids || []).map(String));
+      const fac = club.facilities || {};
+
+      setHeaderLogo(badge);
+      document.getElementById("brandTitle").textContent = club.name || "CEP MENAJER";
+      const kpFormatted = Number(club.kp_balance || 0).toLocaleString("tr-TR");
+      document.getElementById("kpHeaderVal").textContent = kpFormatted;
+      document.getElementById("facKpPill").textContent = kpFormatted + " KP";
+
+      document.getElementById("heroBadge").innerHTML = renderBadgeSvg(badge, 76, true);
+      document.getElementById("heroName").textContent = club.name || "—";
+      document.getElementById("heroAccent").style.background =
+        `repeating-linear-gradient(118deg, ${hexToRgba(badge.color1 || "#1E3A8A", 0.55)} 0 36px, ${hexToRgba(badge.color2 || "#FACC15", 0.35)} 36px 52px)`;
+      document.getElementById("heroFormation").textContent = tactic.formation || "4-4-2";
+      document.getElementById("heroStyle").textContent = tactic.play_style || "Dengeli";
+      document.getElementById("heroPressing").textContent = "Pres: " + (tactic.pressing || "Orta");
+      document.getElementById("squadFormBadge").textContent = (tactic.formation || "4-4-2") + " · " + (tactic.play_style || "Dengeli");
+
+      document.getElementById("kpiGen").textContent = Number(data.team_avg_gen || 0).toFixed(1);
+      document.getElementById("kpiCount").textContent = data.player_count || players.length;
+
+      const lvls = FAC_META.map(f => Number(fac[f.key] || 1));
+      const avgLvl = (lvls.reduce((a, b) => a + b, 0) / lvls.length).toFixed(1);
+      document.getElementById("kpiFac").textContent = "Lv." + avgLvl;
+
+      const topStars = [...players].sort((a, b) => b.gen - a.gen).slice(0, 4);
+      const starEl = document.getElementById("starPlayers");
+      starEl.innerHTML = topStars.map(p => `
+        <button type="button" class="star-card" data-pid="${escapeHtml(p.id)}">
+          <div class="star-ovr pos-bg-${escapeHtml(p.position)}">
+            <b>${escapeHtml(p.gen)}</b>
+            <small>${escapeHtml(p.position)}</small>
+          </div>
+          <div class="star-info">
+            <div class="star-name">${escapeHtml(p.name)}</div>
+            <div class="star-meta">${escapeHtml(p.age)} yaş · Enerji %${Math.round(Number(p.energy ?? 100))}</div>
+          </div>
+        </button>
+      `).join("");
+      starEl.querySelectorAll(".star-card").forEach(btn => {
+        const found = players.find(p => String(p.id) === btn.dataset.pid);
+        if (found) btn.onclick = () => openPlayerModal(found, lineupSet, benchSet);
+      });
+
+      document.getElementById("facilityGrid").innerHTML = FAC_META.map(f => {
+        const lvl = Number(fac[f.key] || 1);
+        const bars = Array.from({ length: 5 }, (_, i) => `<i class="${i < Math.min(5, lvl) ? "on" : ""}"></i>`).join("");
+        return `
+          <div class="fac-card">
+            <div class="fac-head">
+              <div class="fac-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${f.icon}</svg>
+              </div>
+              <span class="fac-lvl-badge">Lv.${escapeHtml(lvl)}</span>
+            </div>
             <div>
-              <div class="p-name">${escapeHtml(p.name)} ${statusTag}</div>
-              <div class="p-sub">${escapeHtml(p.age)} yaş · ${escapeHtml(rar)} · H:${p.huc} S:${p.sav} D:${p.day} F:${p.frm}</div>
-              <div class="bar"><div style="width:${energy}%;background:${energy < 50 ? "#ef4444" : (energy < 75 ? "#f59e0b" : "#10b981")}"></div></div>
+              <div class="fac-name">${escapeHtml(f.label)}</div>
+              <div class="fac-desc">${escapeHtml(f.desc)}</div>
             </div>
-            <div class="gen-box">
-              <div class="g">${escapeHtml(p.gen)}</div>
-              <small>GEN</small>
-            </div>
+            <div class="fac-bars">${bars}</div>
           </div>
         `;
       }).join("");
 
-      const fac = club.facilities || {};
-      const facItems = [
-        ["Stadyum", fac.stadium_level || 1],
-        ["Antrenman Tesisi", fac.training_level || 1],
-        ["Altyapı Akademisi", fac.academy_level || 1],
-        ["Sağlık Merkezi", fac.medical_level || 1]
-      ];
-      document.getElementById("facilityGrid").innerHTML = facItems.map(([label, lvl]) => `
-        <div class="fac-item">
-          <div class="fn">${escapeHtml(label)}</div>
-          <div class="fl">Seviye ${escapeHtml(lvl)}</div>
-        </div>
-      `).join("");
+      renderPitch(players, lineupSet, benchSet, badge);
+      renderPlayerList(players, lineupSet, benchSet);
+      startCountdown();
+      showScreen("dashboardView");
+    }
 
-      showSection("dashboardView");
+    function switchNav(tabName) {
+      haptic("light");
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.nav === tabName);
+      });
+      document.getElementById("hubView").classList.toggle("hidden", tabName !== "hub");
+      document.getElementById("squadView").classList.toggle("hidden", tabName !== "squad");
+      document.getElementById("facilitiesView").classList.toggle("hidden", tabName !== "facilities");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     async function testConnection() {
       const box = document.getElementById("connResult");
-      box.textContent = "Test ediliyor...";
+      box.textContent = "Sunucu kontrol ediliyor...";
       try {
         const [h, d] = await Promise.all([apiFetch("/health"), apiFetch("/db-check")]);
         const ok = h.status === "ok" && d.all_15_tables_ready === true;
-        setPill(ok ? "Sunucu OK" : "Eksik Var", ok ? "ok" : "warn");
-        box.textContent = `Health: ${h.status} | Saat: ${h.server_time_tr} | BotToken: ${h.bot_token_configured} | Tablolar: ${d.found_table_count}/${d.expected_table_count}`;
+        setConn(ok ? "Hazır" : "Eksik", ok ? "ok" : "warn");
+        box.textContent = `Health: ${h.status} | Saat: ${h.server_time_tr} | Bot: ${h.bot_token_configured ? "OK" : "Yok"} | Tablo: ${d.found_table_count}/${d.expected_table_count}`;
       } catch (err) {
-        setPill("Bağlantı Yok", "err");
-        box.textContent = "Hata: " + err.message;
+        setConn("Hata", "err");
+        box.textContent = "Bağlantı hatası: " + err.message;
       }
     }
 
     async function initApp() {
-      hideAlert();
-      showSection("loadingView");
+      setHeaderLogo(null);
+      showScreen("loadingView");
 
       const initData = getInitData();
       if (!initData) {
-        setPill("Telegram Dışı", "warn");
-        document.getElementById("userLabel").textContent = "Önizleme modu (Telegram dışı)";
-        document.getElementById("debugDetails").open = true;
-        showSection("noTgView");
+        setConn("Önizleme", "warn");
+        document.getElementById("userLabel").textContent = "Tarayıcı önizleme modu";
+        showScreen("noTgView");
         await testConnection();
         return;
       }
 
       try {
         const me = await apiFetch("/api/me", { method: "POST" });
-        setPill("Bağlandı", "ok");
-
-        const u = me.user || {};
+        currentUserData = me.user || {};
+        setConn("Bağlı", "ok");
         document.getElementById("userLabel").textContent =
-          (u.username ? "@" + u.username : "ID: " + u.telegram_id) + (u.is_vip ? " · VIP" : "");
+          (currentUserData.username ? "@" + currentUserData.username : "ID: " + currentUserData.telegram_id) + (currentUserData.is_vip ? " · VIP" : "");
 
         if (!me.club) {
-          buildBadgeSelectors(me.badge_options || DEFAULT_BADGE_OPTIONS);
-          showSection("createClubView");
+          document.getElementById("brandTitle").textContent = "CEP MENAJER";
+          renderStudioPickers(me.badge_options || DEFAULT_BADGE_OPTIONS);
+          showScreen("createClubView");
         } else {
           const clubData = await apiFetch("/api/club", { method: "GET" });
           renderDashboard(clubData);
         }
       } catch (err) {
-        setPill("Hata", "err");
-        document.getElementById("debugDetails").open = true;
-        showAlert("Giriş hatası: " + err.message, "err");
-        showSection("noTgView");
+        setConn("Hata", "err");
+        document.getElementById("userLabel").textContent = "Giriş doğrulanamadı";
+        showToast("Bağlantı hatası: " + err.message, "err");
+        showScreen("noTgView");
       }
     }
 
-    document.getElementById("clubNameInput").addEventListener("input", updateBadgePreview);
+    // Studio Events
+    document.getElementById("clubNameInput").addEventListener("input", () => updateStagePreview(false));
+    document.querySelectorAll("[data-studio]").forEach(btn => {
+      btn.onclick = () => {
+        haptic("light");
+        document.querySelectorAll("[data-studio]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.studio;
+        document.getElementById("studioShape").classList.toggle("hidden", tab !== "shape");
+        document.getElementById("studioColors").classList.toggle("hidden", tab !== "colors");
+        document.getElementById("studioIcons").classList.toggle("hidden", tab !== "icon");
+      };
+    });
 
-    document.getElementById("createClubBtn").addEventListener("click", async () => {
-      hideAlert();
+    document.getElementById("swapColorsBtn").onclick = () => {
+      const tmp = badgeState.color1;
+      badgeState.color1 = badgeState.color2;
+      badgeState.color2 = tmp;
+      haptic("medium");
+      renderStudioPickers(badgeOptions);
+      updateStagePreview(true);
+    };
+
+    document.getElementById("randomBadgeBtn").onclick = () => {
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+      badgeState.shield = pick(badgeOptions.shields);
+      badgeState.pattern = pick(badgeOptions.patterns);
+      badgeState.icon = pick(badgeOptions.icons);
+      badgeState.color1 = pick(badgeOptions.colors);
+      let c2 = pick(badgeOptions.colors);
+      if (c2 === badgeState.color1 && badgeOptions.colors.length > 1) {
+        c2 = badgeOptions.colors[(badgeOptions.colors.indexOf(c2) + 3) % badgeOptions.colors.length];
+      }
+      badgeState.color2 = c2;
+      haptic("medium");
+      renderStudioPickers(badgeOptions);
+      updateStagePreview(true);
+    };
+
+    document.getElementById("kvkkCheck").addEventListener("change", (e) => {
+      document.getElementById("kvkkLabel").classList.toggle("checked", e.target.checked);
+      haptic("light");
+    });
+
+    document.getElementById("createClubBtn").onclick = async () => {
       const name = document.getElementById("clubNameInput").value.trim();
       const kvkk = document.getElementById("kvkkCheck").checked;
       if (name.length < 3 || name.length > 24) {
-        showAlert("Kulüp adı 3 ile 24 karakter arasında olmalıdır.", "err");
+        haptic("error");
+        showToast("Kulüp adı 3 ile 24 karakter arasında olmalıdır.", "err");
         return;
       }
       if (!kvkk) {
-        showAlert("Kulüp kurmak için KVKK onay kutusunu işaretlemelisin.", "err");
+        haptic("error");
+        showToast("Devam etmek için KVKK onayını işaretle.", "err");
         return;
       }
       const btn = document.getElementById("createClubBtn");
       btn.disabled = true;
-      btn.textContent = "Kuruluyor...";
+      btn.textContent = "Kulüp Kuruluyor...";
       try {
         const res = await apiFetch("/api/club", {
           method: "POST",
           body: {
-            name: name,
+            name,
             badge_shield: badgeState.shield,
             badge_pattern: badgeState.pattern,
             badge_color1: badgeState.color1,
@@ -687,7 +1945,8 @@
             kvkk_accepted: true
           }
         });
-        showAlert(res.message || "Kulüp kuruldu!", "ok");
+        haptic("success");
+        showToast(res.message || "Kulübün kuruldu! Başarılar.", "ok");
         renderDashboard({
           club: res.club,
           team_avg_gen: res.team_avg_gen,
@@ -695,26 +1954,51 @@
           players: res.players,
           tactic: res.tactic
         });
+        switchNav("hub");
       } catch (err) {
-        showAlert(err.message, "err");
+        haptic("error");
+        showToast(err.message, "err");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Kulübü Kur (50.000 KP + 16 Oyuncu)";
+        btn.textContent = "Kulübü Kur ve Başla";
       }
-    });
+    };
 
-    document.querySelectorAll(".tab").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-        btn.classList.add("active");
-        const target = btn.getAttribute("data-tab");
-        document.getElementById("squadTab").classList.toggle("hidden", target !== "squad");
-        document.getElementById("facilitiesTab").classList.toggle("hidden", target !== "facilities");
-      });
+    // Navigation & Modals
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => switchNav(btn.dataset.nav);
     });
+    document.getElementById("goSquadBtn").onclick = () => switchNav("squad");
+    document.getElementById("goFacBtn").onclick = () => switchNav("facilities");
 
-    document.getElementById("testConnBtn").addEventListener("click", testConnection);
-    document.getElementById("reloadBtn").addEventListener("click", initApp);
+    document.getElementById("pitchModeBtn").onclick = () => {
+      haptic("light");
+      document.getElementById("pitchModeBtn").classList.add("active");
+      document.getElementById("listModeBtn").classList.remove("active");
+      document.getElementById("pitchWrapper").classList.remove("hidden");
+      document.getElementById("listWrapper").classList.add("hidden");
+    };
+    document.getElementById("listModeBtn").onclick = () => {
+      haptic("light");
+      document.getElementById("listModeBtn").classList.add("active");
+      document.getElementById("pitchModeBtn").classList.remove("active");
+      document.getElementById("listWrapper").classList.remove("hidden");
+      document.getElementById("pitchWrapper").classList.add("hidden");
+    };
+
+    const closePlayer = () => document.getElementById("playerModal").classList.add("hidden");
+    document.getElementById("closePlayerModal").onclick = closePlayer;
+    document.getElementById("playerModal").onclick = (e) => { if (e.target.id === "playerModal") closePlayer(); };
+
+    const openSettings = () => document.getElementById("settingsModal").classList.remove("hidden");
+    const closeSettings = () => document.getElementById("settingsModal").classList.add("hidden");
+    document.getElementById("openSettingsBtn").onclick = openSettings;
+    document.getElementById("previewOpenSettings").onclick = openSettings;
+    document.getElementById("closeSettingsModal").onclick = closeSettings;
+    document.getElementById("settingsModal").onclick = (e) => { if (e.target.id === "settingsModal") closeSettings(); };
+
+    document.getElementById("testConnBtn").onclick = testConnection;
+    document.getElementById("reloadBtn").onclick = () => { closeSettings(); initApp(); };
 
     document.getElementById("apiUrlInput").value = getSavedApiUrl();
     initApp();
